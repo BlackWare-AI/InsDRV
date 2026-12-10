@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.alphacorp.instaloader.data.local.WatchlistStore
 import com.alphacorp.instaloader.di.AppModule
 import com.alphacorp.instaloader.service.DownloadForegroundService
+import com.alphacorp.instaloader.service.StoryScanScheduler
 import com.alphacorp.instaloader.ui.home.ClipboardReadEvent
 import com.alphacorp.instaloader.ui.navigation.AppNavHost
 import com.alphacorp.instaloader.ui.theme.InstaLoaderTheme
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         downloadRepository.sessionDirectory()
         downloadRepository.downloadBaseDir()
+        StoryScanScheduler.refresh(this)
 
         setContent {
             InstaLoaderTheme {
