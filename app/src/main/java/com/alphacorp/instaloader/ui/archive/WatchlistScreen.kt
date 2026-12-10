@@ -43,12 +43,12 @@ fun WatchlistScreen(
     store: WatchlistStore,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     var accounts by remember { mutableStateOf(store.getAll()) }
     var username by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
-    var autoEnabled by remember { mutableStateOf(StoryScanScheduler.isEnabled(LocalContext.current)) }
+    var autoEnabled by remember { mutableStateOf(StoryScanScheduler.isEnabled(context)) }
     var scanQueued by remember { mutableStateOf(false) }
-    val context = LocalContext.current
 
     Scaffold(
         topBar = {
