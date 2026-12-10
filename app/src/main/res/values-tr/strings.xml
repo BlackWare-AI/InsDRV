@@ -146,8 +146,8 @@
     <string name="file_type_photo">Fotoğraf</string>
     <string name="open_file_accessibility">%1$s dosyasını aç</string>
     <string name="download_status_downloading">İndiriliyor</string>
-    <string name="progress_total_percent">Toplam %% %1$d</string>
-    <string name="progress_file_percent">Dosya %% %1$d · %2$s / %3$s</string>
+    <string name="progress_total_percent">%1$d%% toplam</string>
+    <string name="progress_file_percent">Dosya %1$d%% · %2$s / %3$s</string>
     <string name="progress_file_downloaded">%1$s indirildi</string>
     <string name="download_status_finished">İndirme tamamlandı</string>
     <string name="download_status_cancelled">İndirme iptal edildi</string>
