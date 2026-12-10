@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,12 +22,9 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,10 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,21 +53,19 @@ import com.alphacorp.instaloader.ui.components.DownloadLocationSection
 import com.alphacorp.instaloader.ui.components.OptionSwitch
 import com.alphacorp.instaloader.ui.components.OptionTextField
 import com.alphacorp.instaloader.ui.components.SettingsSectionTitle
-import com.alphacorp.instaloader.util.AppLanguage
 import com.alphacorp.instaloader.util.StorageAccess
 import kotlinx.coroutines.launch
 
-private data class SettingsPage(val title: Int, val icon: ImageVector)
+private data class SettingsPage(val title: Int, val shortTitle: Int, val icon: ImageVector)
 
 private val settingsPages = listOf(
-    SettingsPage(R.string.section_language, Icons.Default.Language),
-    SettingsPage(R.string.section_media, Icons.Default.Image),
-    SettingsPage(R.string.section_metadata, Icons.Default.Info),
-    SettingsPage(R.string.section_profile_content, Icons.Default.Person),
-    SettingsPage(R.string.section_filters, Icons.Default.FilterList),
-    SettingsPage(R.string.section_storage, Icons.Default.Storage),
-    SettingsPage(R.string.section_paths, Icons.Default.Folder),
-    SettingsPage(R.string.section_network, Icons.Default.Wifi),
+    SettingsPage(R.string.section_media, R.string.settings_tab_media, Icons.Default.Image),
+    SettingsPage(R.string.section_metadata, R.string.settings_tab_data, Icons.Default.Info),
+    SettingsPage(R.string.section_profile_content, R.string.settings_tab_profile, Icons.Default.Person),
+    SettingsPage(R.string.section_filters, R.string.settings_tab_filters, Icons.Default.FilterList),
+    SettingsPage(R.string.section_storage, R.string.settings_tab_storage, Icons.Default.Storage),
+    SettingsPage(R.string.section_paths, R.string.settings_tab_paths, Icons.Default.Folder),
+    SettingsPage(R.string.section_network, R.string.settings_tab_network, Icons.Default.Wifi),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,8 +74,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val options by viewModel.options.collectAsStateWithLifecycle()
     val downloadLocation by viewModel.downloadLocation.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val selectedLanguage = remember { mutableStateOf(AppLanguage.current(context)) }
-    var languageMenuExpanded by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { settingsPages.size })
     val scope = rememberCoroutineScope()
 
@@ -134,39 +124,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             ) {
                 when (page) {
                     0 -> {
-                        SettingsSectionTitle(stringResource(R.string.section_language))
-                        Text(stringResource(R.string.language_hint), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = { languageMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                if (selectedLanguage.value == AppLanguage.TURKISH) stringResource(R.string.language_turkish)
-                                else stringResource(R.string.language_english),
-                            )
-                        }
-                        DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.language_turkish)) },
-                                onClick = {
-                                    languageMenuExpanded = false
-                                    if (selectedLanguage.value != AppLanguage.TURKISH) {
-                                        AppLanguage.set(context, AppLanguage.TURKISH)
-                                        AppLanguage.recreateActivity(context)
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.language_english)) },
-                                onClick = {
-                                    languageMenuExpanded = false
-                                    if (selectedLanguage.value != AppLanguage.ENGLISH) {
-                                        AppLanguage.set(context, AppLanguage.ENGLISH)
-                                        AppLanguage.recreateActivity(context)
-                                    }
-                                },
-                            )
-                        }
-                    }
-                    1 -> {
                         SettingsSectionTitle(stringResource(R.string.section_media))
                         OptionSwitch(stringResource(R.string.media_photos), stringResource(R.string.media_photos_hint), options.downloadPictures, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadPictures = value) }
@@ -181,7 +138,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel.updateOptions { it.copy(slide = value) }
                         })
                     }
-                    2 -> {
+                    1 -> {
                         SettingsSectionTitle(stringResource(R.string.section_metadata))
                         OptionSwitch(stringResource(R.string.metadata_json), stringResource(R.string.metadata_json_hint), options.saveMetadata, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(saveMetadata = value) }
@@ -205,7 +162,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel.updateOptions { it.copy(downloadComments = value) }
                         })
                     }
-                    3 -> {
+                    2 -> {
                         SettingsSectionTitle(stringResource(R.string.section_profile_content))
                         OptionSwitch(stringResource(R.string.profile_picture), stringResource(R.string.profile_picture_hint), options.profilePic, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(profilePic = value) }
@@ -229,7 +186,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel.updateOptions { it.copy(tagged = value) }
                         })
                     }
-                    4 -> {
+                    3 -> {
                         SettingsSectionTitle(stringResource(R.string.section_filters))
                         OptionSwitch(stringResource(R.string.filter_fast_update), stringResource(R.string.filter_fast_update_hint), options.fastUpdate, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(fastUpdate = value) }
@@ -244,8 +201,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel.updateOptions { it.copy(storyitemFilter = value) }
                         })
                     }
-                    5 -> {
+                    4 -> {
                         SettingsSectionTitle(stringResource(R.string.section_storage))
+                        if (!StorageAccess.hasWriteAccess(context)) {
+                            OutlinedButton(
+                                onClick = { context.startActivity(StorageAccess.manageStorageSettingsIntent(context)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.grant_storage_access)) }
+                        }
                         DownloadLocationSection(
                             location = downloadLocation,
                             onSelectPreset = viewModel::selectPreset,
@@ -254,7 +217,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
-                    6 -> {
+                    5 -> {
                         SettingsSectionTitle(stringResource(R.string.section_paths))
                         OptionTextField(stringResource(R.string.path_directory), stringResource(R.string.path_directory_hint), options.dirnamePattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(dirnamePattern = value) }
@@ -269,7 +232,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel.updateOptions { it.copy(sanitizePaths = value) }
                         })
                     }
-                    7 -> {
+                    6 -> {
                         SettingsSectionTitle(stringResource(R.string.section_network))
                         OptionSwitch(stringResource(R.string.network_quiet), stringResource(R.string.network_quiet_hint), options.quiet, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(quiet = value) }
@@ -310,18 +273,19 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
 private fun SettingsBottomBar(selectedPage: Int, onSelect: (Int) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             settingsPages.forEachIndexed { index, page ->
                 val selected = selectedPage == index
                 Column(
                     modifier = Modifier
+                        .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
                         .background(if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface)
                         .clickable { onSelect(index) }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 1.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -331,9 +295,9 @@ private fun SettingsBottomBar(selectedPage: Int, onSelect: (Int) -> Unit) {
                         tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = stringResource(page.title),
+                        text = stringResource(page.shortTitle),
                         color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         maxLines = 1,
                     )
                 }

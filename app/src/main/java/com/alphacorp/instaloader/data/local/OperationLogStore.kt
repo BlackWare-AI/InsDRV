@@ -36,17 +36,20 @@ object OperationLogStore {
         }
     }
 
-    fun getAll(context: Context): List<OperationEvent> = synchronized(lock) {
+    fun getAll(context: Context, retentionDays: Int = 30): List<OperationEvent> = synchronized(lock) {
         val raw = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_EVENTS, "[]")
+        val cutoff = System.currentTimeMillis() - retentionDays.coerceIn(7, 30) * 24L * 60L * 60L * 1000L
         runCatching {
             val json = JSONArray(raw)
             buildList {
                 for (index in 0 until json.length()) {
                     val item = json.optJSONObject(index) ?: continue
+                    val timestamp = item.optLong("timestamp")
+                    if (timestamp < cutoff) continue
                     add(
                         OperationEvent(
-                            timestamp = item.optLong("timestamp"),
+                            timestamp = timestamp,
                             operation = item.optString("operation"),
                             status = item.optString("status"),
                             details = item.optString("details"),

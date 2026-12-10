@@ -30,15 +30,21 @@ class MainActivity : ComponentActivity() {
     private val watchlistStore by lazy { WatchlistStore(this) }
     private val parseInput by lazy { AppModule.parseInstagramInputUseCase() }
     private var pendingDownloadInput: String? = null
+    private var startupPermissionsRequested = false
+    private var waitingForStorageSettingsReturn = false
 
     private val legacyStorageLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) continueDownloadPermissionFlow()
-        else {
+        if (!granted) {
             Toast.makeText(this, getString(R.string.storage_permission_required), Toast.LENGTH_LONG).show()
             pendingDownloadInput = null
         }
+        if (pendingDownloadInput != null && granted) continueDownloadPermissionFlow()
+        else requestNotificationPermissionIfNeeded()
     }
-    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { startPendingDownload() }
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Toast.makeText(this, getString(R.string.notification_permission_denied), Toast.LENGTH_LONG).show()
+        startPendingDownload()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,11 +64,44 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+        window.decorView.post { requestStartupPermissions() }
     }
 
     override fun onResume() {
         super.onResume()
-        if (pendingDownloadInput != null && StorageAccess.hasWriteAccess(this)) continueDownloadPermissionFlow()
+        if (waitingForStorageSettingsReturn) {
+            waitingForStorageSettingsReturn = false
+            if (pendingDownloadInput != null) {
+                if (StorageAccess.hasWriteAccess(this)) continueDownloadPermissionFlow()
+                else {
+                    pendingDownloadInput = null
+                    Toast.makeText(this, getString(R.string.storage_permission_required), Toast.LENGTH_LONG).show()
+                    requestNotificationPermissionIfNeeded()
+                }
+            } else requestNotificationPermissionIfNeeded()
+        }
+    }
+
+    private fun requestStartupPermissions() {
+        if (startupPermissionsRequested) return
+        startupPermissionsRequested = true
+        when {
+            StorageAccess.needsLegacyWritePermission() && !StorageAccess.hasWriteAccess(this) ->
+                legacyStorageLauncher.launch(StorageAccess.legacyWritePermission())
+            StorageAccess.needsManageStoragePermission() && !StorageAccess.hasWriteAccess(this) ->
+                openManageStorageSettings()
+            else -> requestNotificationPermissionIfNeeded()
+        }
+    }
+
+    private fun openManageStorageSettings() {
+        waitingForStorageSettingsReturn = true
+        runCatching { startActivity(StorageAccess.manageStorageSettingsIntent(this)) }
+            .onFailure {
+                waitingForStorageSettingsReturn = false
+                Toast.makeText(this, getString(R.string.storage_permission_required), Toast.LENGTH_LONG).show()
+                requestNotificationPermissionIfNeeded()
+            }
     }
 
     private fun startDownloadWithPermissions(input: String) {
@@ -72,13 +111,17 @@ class MainActivity : ComponentActivity() {
                 legacyStorageLauncher.launch(StorageAccess.legacyWritePermission())
             StorageAccess.needsManageStoragePermission() && !StorageAccess.hasWriteAccess(this) -> {
                 Toast.makeText(this, getString(R.string.storage_permission_required), Toast.LENGTH_LONG).show()
-                startActivity(StorageAccess.manageStorageSettingsIntent(this))
+                openManageStorageSettings()
             }
             else -> continueDownloadPermissionFlow()
         }
     }
 
     private fun continueDownloadPermissionFlow() {
+        requestNotificationPermissionIfNeeded()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

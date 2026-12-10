@@ -178,4 +178,16 @@
     <string name="activity_account_enabled">Account enabled</string>
     <string name="activity_account_disabled">Account disabled</string>
     <string name="activity_account_removed">Account removed</string>
+    <string name="settings_tab_media">Media</string>
+    <string name="settings_tab_data">Data</string>
+    <string name="settings_tab_profile">Profile</string>
+    <string name="settings_tab_filters">Filter</string>
+    <string name="settings_tab_storage">Space</string>
+    <string name="settings_tab_paths">Files</string>
+    <string name="settings_tab_network">Network</string>
+    <string name="grant_storage_access">Grant storage access</string>
+    <string name="notification_permission_denied">Notifications are disabled. Download alerts will not be shown.</string>
+    <string name="activity_range">History range</string>
+    <string name="activity_days">%1$d days</string>
+    <string name="activity_queued">Queued</string>
 </resources>

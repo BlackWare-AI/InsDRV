@@ -7,8 +7,10 @@ import android.webkit.MimeTypeMap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,6 +29,7 @@ fun HomeScreen(
     onOpenWatchlist: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenActivity: () -> Unit,
+    onScanStories: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -42,6 +45,12 @@ fun HomeScreen(
                 title = stringResource(R.string.home_dashboard_title),
                 description = stringResource(R.string.home_dashboard_description),
             )
+            Button(
+                onClick = onScanStories,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            ) {
+                Text(stringResource(R.string.story_scan_now))
+            }
             SavedFilesSection(
                 files = uiState.savedFiles,
                 refreshId = uiState.savedFilesRefreshId,

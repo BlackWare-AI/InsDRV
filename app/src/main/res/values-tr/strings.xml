@@ -178,4 +178,16 @@
     <string name="activity_account_enabled">Hesap etkinleştirildi</string>
     <string name="activity_account_disabled">Hesap devre dışı bırakıldı</string>
     <string name="activity_account_removed">Hesap kaldırıldı</string>
+    <string name="settings_tab_media">Medya</string>
+    <string name="settings_tab_data">Veri</string>
+    <string name="settings_tab_profile">Profil</string>
+    <string name="settings_tab_filters">Filtre</string>
+    <string name="settings_tab_storage">Alan</string>
+    <string name="settings_tab_paths">Dosya</string>
+    <string name="settings_tab_network">Ağ</string>
+    <string name="grant_storage_access">Depolama izni ver</string>
+    <string name="notification_permission_denied">Bildirim izni verilmedi. İndirme bildirimleri gösterilemeyecek.</string>
+    <string name="activity_range">Geçmiş aralığı</string>
+    <string name="activity_days">%1$d gün</string>
+    <string name="activity_queued">Sıraya alındı</string>
 </resources>
