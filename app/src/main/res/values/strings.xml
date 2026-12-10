@@ -117,7 +117,7 @@
     <string name="login_warning_account_title">Account risk</string>
     <string name="login_warning_account">Instagram may temporarily restrict or permanently ban accounts used for automated downloading. Use a secondary account you can afford to lose, download sparingly, and accept that login is entirely at your own risk.</string>
     <string name="login_warning_privacy_title">Login privacy</string>
-    <string name="login_warning_privacy">Sign in on Instagram&apos;s page inside the app. Your password and authentication code go directly to Instagram; the app does not collect them in native fields or send them to Python or a developer server. After you tap “Use this account”, the verified session cookies and browser identity are saved in encrypted app storage. Cookies can access your account. Logging out clears the saved session and WebView cookies.</string>
+    <string name="login_warning_privacy">Sign in on Instagram’s page inside the app. Your password and authentication code go directly to Instagram; the app does not collect them in native fields or send them to Python or a developer server. After you tap “Use this account”, the verified session cookies and browser identity are saved in encrypted app storage. Cookies can access your account. Logging out clears the saved session and WebView cookies.</string>
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_description">InsDRV cloud-ready Instagram media archiver powered by Instaloader.</string>
