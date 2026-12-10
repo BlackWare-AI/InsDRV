@@ -22,8 +22,11 @@ def parse_cookie_header(cookie_header: str) -> dict[str, str]:
             continue
         cookies[name] = value.strip()
 
-    if not cookies.get("sessionid"):
-        raise LoginException("Instagram session cookies are missing or incomplete.")
+    missing = [name for name in ("sessionid", "csrftoken") if not cookies.get(name)]
+    if missing:
+        raise LoginException(
+            "Instagram session cookies are incomplete. Sign in again and retry."
+        )
     return cookies
 
 
@@ -64,10 +67,10 @@ def verify_browser_session(cookie_header: str, user_agent: str) -> str:
         normalized_cookies = loader.save_session()
     except Exception:
         raise LoginException(
-            "Instagram confirmed the login, but the session could not be imported. Try again."
+            "Instagram confirmed the login, but the session could not be imported. Sign in again and retry."
         ) from None
 
-    if not normalized_cookies.get("sessionid"):
+    if not normalized_cookies.get("sessionid") or not normalized_cookies.get("csrftoken"):
         raise LoginException("Instagram returned an incomplete session. Sign in again and retry.")
 
     return json.dumps(
@@ -102,8 +105,8 @@ def apply_session(loader: instaloader.Instaloader, username: str, cookies_json: 
             for name, value in cookies.items()
         ):
             raise ValueError("Invalid cookie data")
-        if not cookies.get("sessionid"):
-            raise ValueError("Missing session cookie")
+        if not cookies.get("sessionid") or not cookies.get("csrftoken"):
+            raise ValueError("Missing required session cookies")
         loader.load_session(username, cookies)
     except Exception:
         raise LoginException("The saved Instagram session is invalid. Sign in again and retry.") from None
