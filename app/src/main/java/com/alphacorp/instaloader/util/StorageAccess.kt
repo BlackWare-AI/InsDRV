@@ -14,7 +14,7 @@ import java.net.URLDecoder
 
 object StorageAccess {
 
-    const val APP_FOLDER_NAME = "InstaLoaderApp"
+    const val APP_FOLDER_NAME = "InsDRV"
 
     enum class LocationPreset(val displayName: String) {
         DOWNLOADS("Downloads"),
