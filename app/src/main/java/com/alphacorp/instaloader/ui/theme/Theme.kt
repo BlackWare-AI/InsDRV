@@ -1,28 +1,11 @@
 package com.alphacorp.instaloader.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
-private val LightColors = lightColorScheme(
-    primary = BrandMagenta,
-    onPrimary = Color.White,
-    primaryContainer = BrandMagentaLight,
-    onPrimaryContainer = BrandMagentaDark,
-    secondary = InstaPurple,
-    onSecondary = Color.White,
-    tertiary = InstaOrange,
-    onTertiary = Color(0xFF24120A),
-)
-
-private val DarkColors = darkColorScheme(
+private val AmoledColors = darkColorScheme(
     primary = BrandMagenta,
     onPrimary = Color.White,
     primaryContainer = BrandMagentaDark,
@@ -31,26 +14,31 @@ private val DarkColors = darkColorScheme(
     onSecondary = Color(0xFF24120A),
     tertiary = InstaPurple,
     onTertiary = Color.White,
+    background = Color.Black,
+    onBackground = Color.White,
+    surface = Color.Black,
+    onSurface = Color.White,
+    surfaceVariant = Color(0xFF101010),
+    onSurfaceVariant = Color(0xFFBDBDBD),
+    outline = Color(0xFF666666),
+    outlineVariant = Color(0xFF333333),
+    surfaceDim = Color.Black,
+    surfaceBright = Color(0xFF171717),
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF050505),
+    surfaceContainer = Color(0xFF090909),
+    surfaceContainerHigh = Color(0xFF101010),
+    surfaceContainerHighest = Color(0xFF171717),
 )
 
 @Composable
 fun InstaLoaderTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = AmoledColors,
         typography = Typography,
         content = content,
     )
