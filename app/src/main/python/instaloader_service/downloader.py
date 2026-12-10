@@ -17,6 +17,7 @@ from instaloader_service.profile_fetch import (
     fetch_profile,
     fetch_profile_or_raise_private,
     is_rate_limit_error,
+    activate_rate_limit,
     normalize_username,
 )
 from instaloader_service.progress import merge_progress
@@ -410,19 +411,34 @@ def collect_stories(
     base_dir: str,
     options: Dict[str, Any],
 ) -> str:
-    """Collect currently available story media for selected accounts.
-
-    Instaloader's get_stories API does not mark stories as seen. Files are
-    staged in app-private storage until the Google Drive uploader is added.
-    """
+    """Collect active story media for selected accounts without opening story viewers."""
     _reset_cancel()
-    usernames = json.loads(usernames_json)
+    raw_accounts = json.loads(usernames_json)
     known_story_keys = {str(value) for value in json.loads(known_media_ids_json)}
-    if not isinstance(usernames, list):
+    if not isinstance(raw_accounts, list):
         raise ValueError("The selected account list is invalid.")
-    usernames = list(dict.fromkeys(normalize_username(str(name)) for name in usernames))
-    if not usernames:
-        return json.dumps({"items": [], "errors": []})
+
+    selected_accounts: Dict[str, Optional[str]] = {}
+    for entry in raw_accounts:
+        if isinstance(entry, dict):
+            username_value = entry.get("username", "")
+            user_id_value = entry.get("user_id")
+        else:
+            username_value = entry
+            user_id_value = None
+        username = normalize_username(str(username_value))
+        if not username:
+            continue
+        user_id = str(user_id_value).strip() if user_id_value not in (None, "", "null") else None
+        if user_id and not user_id.isdigit():
+            user_id = None
+        if username not in selected_accounts or (not selected_accounts[username] and user_id):
+            selected_accounts[username] = user_id
+
+    if not selected_accounts:
+        return json.dumps({
+            "items": [], "errors": [], "resolved_accounts": {}, "rate_limited": False
+        }, separators=(",", ":"))
 
     loader = build_instaloader(options)
     apply_session(
@@ -440,56 +456,98 @@ def collect_stories(
     loader.dirname_pattern = os.path.join(base_dir, "{target}", "{date_local:%Y-%m-%d}")
     loader.filename_pattern = "{date_utc:%Y-%m-%d_%H-%M-%S}_UTC_{mediaid}"
 
-    profiles = []
+    resolved_accounts: Dict[str, str] = {}
+    user_ids = []
     errors = []
-    for username in usernames:
+    rate_limited = False
+
+    for username, cached_user_id in selected_accounts.items():
         _check_cancelled(None)
+        if cached_user_id:
+            resolved_accounts[username] = cached_user_id
+            user_ids.append(int(cached_user_id))
+            continue
         try:
-            profiles.append(fetch_profile_or_raise_private(loader, username))
+            profile = fetch_profile_or_raise_private(loader, username)
+            user_id = str(profile.userid)
+            resolved_accounts[username] = user_id
+            user_ids.append(int(user_id))
         except Exception as exc:
-            errors.append({"username": username, "error": str(exc) or type(exc).__name__})
-            if is_rate_limit_error(exc):
+            limit_message = activate_rate_limit(exc)
+            errors.append({
+                "username": username,
+                "error": limit_message or (str(exc) or type(exc).__name__),
+            })
+            if limit_message:
+                rate_limited = True
                 break
 
+    if not user_ids or rate_limited:
+        return json.dumps({
+            "items": [],
+            "errors": errors,
+            "resolved_accounts": resolved_accounts,
+            "rate_limited": rate_limited,
+        }, separators=(",", ":"))
+
     items = []
-    if not profiles:
-        return json.dumps({"items": [], "errors": errors}, separators=(",", ":"))
-
-    for story in loader.get_stories(userids=[profile.userid for profile in profiles]):
-        username = story.owner_username.lower()
-        for item in story.get_items():
-            _check_cancelled(None)
-            media_id = str(item.mediaid)
-            story_key = story_identity(item.owner_id, media_id)
-            if story_key in known_story_keys:
-                continue
-
-            date_local = item.date_local
-            target_dir = os.path.join(base_dir, username, date_local.strftime("%Y-%m-%d"))
-            filename = loader.format_filename(item, target=username)
-            base_path = os.path.join(target_dir, filename)
-            try:
-                loader.download_storyitem(item, target=username)
-                candidates = (
-                    [base_path + ".mp4", base_path + ".jpg"]
-                    if item.is_video
-                    else [base_path + ".jpg"]
-                )
-                saved_path = next((path for path in candidates if os.path.isfile(path)), None)
-                if saved_path is None:
+    try:
+        for story in loader.get_stories(userids=user_ids):
+            username = story.owner_username.lower()
+            for item in story.get_items():
+                _check_cancelled(None)
+                media_id = str(item.mediaid)
+                story_key = story_identity(item.owner_id, media_id)
+                if story_key in known_story_keys:
                     continue
-                file_hash = sha256_file(saved_path)
-                items.append({
-                    "media_id": media_id,
-                    "username": username,
-                    "owner_id": str(item.owner_id),
-                    "published_at": int(date_local.timestamp()),
-                    "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
-                    "local_path": os.path.abspath(saved_path),
-                    "sha256": file_hash,
-                })
-                known_story_keys.add(story_key)
-            except Exception as exc:
-                errors.append({"username": username, "media_id": media_id, "error": type(exc).__name__})
 
-    return json.dumps({"items": items, "errors": errors}, separators=(",", ":"))
+                date_local = item.date_local
+                target_dir = os.path.join(base_dir, username, date_local.strftime("%Y-%m-%d"))
+                filename = loader.format_filename(item, target=username)
+                base_path = os.path.join(target_dir, filename)
+                try:
+                    loader.download_storyitem(item, target=username)
+                    candidates = (
+                        [base_path + ".mp4", base_path + ".jpg"]
+                        if item.is_video
+                        else [base_path + ".jpg"]
+                    )
+                    saved_path = next((path for path in candidates if os.path.isfile(path)), None)
+                    if saved_path is None:
+                        continue
+                    file_hash = sha256_file(saved_path)
+                    items.append({
+                        "media_id": media_id,
+                        "username": username,
+                        "owner_id": str(item.owner_id),
+                        "published_at": int(date_local.timestamp()),
+                        "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
+                        "local_path": os.path.abspath(saved_path),
+                        "sha256": file_hash,
+                    })
+                    known_story_keys.add(story_key)
+                except Exception as exc:
+                    limit_message = activate_rate_limit(exc)
+                    errors.append({
+                        "username": username,
+                        "media_id": media_id,
+                        "error": limit_message or type(exc).__name__,
+                    })
+                    if limit_message:
+                        rate_limited = True
+                        break
+            if rate_limited:
+                break
+    except Exception as exc:
+        limit_message = activate_rate_limit(exc)
+        if not limit_message:
+            raise
+        errors.append({"username": "*", "error": limit_message})
+        rate_limited = True
+
+    return json.dumps({
+        "items": items,
+        "errors": errors,
+        "resolved_accounts": resolved_accounts,
+        "rate_limited": rate_limited,
+    }, separators=(",", ":"))
