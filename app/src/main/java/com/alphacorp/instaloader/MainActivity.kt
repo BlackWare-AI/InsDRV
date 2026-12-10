@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.alphacorp.instaloader.data.local.WatchlistStore
 import com.alphacorp.instaloader.di.AppModule
 import com.alphacorp.instaloader.service.DownloadForegroundService
 import com.alphacorp.instaloader.ui.home.ClipboardReadEvent
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
 
     private val downloadRepository by lazy { AppModule.downloadRepository(this) }
     private val sessionRepository by lazy { AppModule.sessionRepository(this) }
+    private val watchlistStore by lazy { WatchlistStore(this) }
     private val parseInput by lazy { AppModule.parseInstagramInputUseCase() }
 
     private var pendingDownloadInput: String? = null
@@ -68,6 +70,7 @@ class MainActivity : ComponentActivity() {
                 AppNavHost(
                     downloadRepository = downloadRepository,
                     sessionRepository = sessionRepository,
+                    watchlistStore = watchlistStore,
                     parseInput = parseInput,
                     clipboardReadEvents = clipboardReadEvents,
                     onStartDownload = ::startDownloadWithPermissions,
