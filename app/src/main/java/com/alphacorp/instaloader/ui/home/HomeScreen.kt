@@ -128,7 +128,7 @@ fun HomeScreen(
                 onFileClick = { file ->
                     if (!openSavedFile(context, file)) {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar("No compatible app could open this file.")
+                            snackbarHostState.showSnackbar(context.getString(com.alphacorp.instaloader.R.string.no_compatible_app))
                         }
                     }
                 },
