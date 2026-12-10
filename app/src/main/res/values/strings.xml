@@ -139,4 +139,20 @@
     <string name="story_scan_queued">Story check queued. Android may delay background work.</string>
     <string name="story_staging_notice">Temporary stage: story media is saved in private app storage until Google Drive upload is implemented. Keep automatic checks disabled for now.</string>
     <string name="watchlist_add_error">Could not add account.</string>
+
+    <string name="saved_files">Saved files</string>
+    <string name="saved_files_empty">Saved photos and videos will appear here.</string>
+    <string name="file_type_video">Video</string>
+    <string name="file_type_photo">Photo</string>
+    <string name="open_file_accessibility">Open %1$s</string>
+    <string name="download_status_downloading">Downloading</string>
+    <string name="progress_total_percent">%1$d%% total</string>
+    <string name="progress_file_percent">File %1$d%% · %2$s / %3$s</string>
+    <string name="progress_file_downloaded">%1$s downloaded</string>
+    <string name="download_status_finished">Download finished</string>
+    <string name="download_status_cancelled">Download cancelled</string>
+    <string name="download_status_failed">Download failed</string>
+    <string name="hide_details">Hide details</string>
+    <string name="show_details">Show details</string>
+    <string name="copy_details">Copy details</string>
 </resources>
