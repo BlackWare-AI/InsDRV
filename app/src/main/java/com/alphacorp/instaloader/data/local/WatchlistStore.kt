@@ -56,7 +56,7 @@ class WatchlistStore(context: Context) {
 
     private fun decode(raw: String): List<WatchedAccount> = runCatching {
         val json = JSONArray(raw)
-        buildList {
+        buildList<WatchedAccount> {
             for (index in 0 until json.length()) {
                 val item = json.optJSONObject(index) ?: continue
                 val username = normalizeUsername(item.optString("username"))
