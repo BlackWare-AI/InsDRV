@@ -7,6 +7,7 @@ data class CollectedStory(
     val publishedAt: Long,
     val mediaType: String,
     val localPath: String,
+    val sha256: String,
 ) {
     val key: String get() = "$ownerId:$mediaId"
 }
