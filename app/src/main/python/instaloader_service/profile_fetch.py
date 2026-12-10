@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from typing import Optional
 
 from instaloader import Profile
@@ -14,6 +15,9 @@ from instaloader.exceptions import (
 )
 
 _IG_APP_ID = "936619743392459"
+_RATE_LIMIT_COOLDOWN_SECONDS = 15 * 60
+_rate_limited_until = 0.0
+
 _DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
@@ -32,13 +36,41 @@ def is_rate_limit_error(error: BaseException) -> bool:
     return "429" in message or "too many requests" in message or "rate limit" in message
 
 
-def _rate_limit_message(retry_after: Optional[str] = None) -> str:
-    hint = f" Instagram Retry-After: {retry_after}." if retry_after else ""
+def _retry_after_seconds(value: Optional[str]) -> Optional[int]:
+    if not value:
+        return None
+    try:
+        return max(1, int(float(value.strip())))
+    except (TypeError, ValueError):
+        return None
+
+
+def _retry_after_from_error(error: BaseException) -> Optional[int]:
+    response = getattr(error, "response", None)
+    headers = getattr(response, "headers", None)
+    return _retry_after_seconds(headers.get("Retry-After") if headers else None)
+
+
+def _activate_rate_limit(retry_after: Optional[int] = None) -> int:
+    global _rate_limited_until
+    duration = retry_after or _RATE_LIMIT_COOLDOWN_SECONDS
+    _rate_limited_until = max(_rate_limited_until, time.monotonic() + duration)
+    return max(1, int(_rate_limited_until - time.monotonic()))
+
+
+def _rate_limit_message(wait_seconds: Optional[int] = None) -> str:
+    duration = wait_seconds or _RATE_LIMIT_COOLDOWN_SECONDS
     return (
         "Instagram temporarily limited requests (HTTP 429). InsDRV stopped further "
-        "profile lookups to avoid extending the limit. Wait before retrying; repeated "
-        "scans may prolong the restriction." + hint
+        f"profile requests for approximately {duration} seconds. Wait before retrying; "
+        "repeated scans may prolong the restriction."
     )
+
+
+def _ensure_rate_limit_cleared() -> None:
+    remaining = int(_rate_limited_until - time.monotonic())
+    if remaining > 0:
+        raise InstagramRateLimitError(_rate_limit_message(remaining))
 
 
 def normalize_username(username: str) -> str:
@@ -73,9 +105,10 @@ def _fetch_via_web_profile_info(loader, username: str) -> Profile:
         timeout=loader.context.request_timeout,
     )
     if response.status_code == 429:
-        raise InstagramRateLimitError(
-            _rate_limit_message(response.headers.get("Retry-After"))
+        wait_seconds = _activate_rate_limit(
+            _retry_after_seconds(response.headers.get("Retry-After"))
         )
+        raise InstagramRateLimitError(_rate_limit_message(wait_seconds))
     if response.status_code == 404:
         raise ProfileNotExistsException(f"Profile {username} does not exist.")
     if response.status_code in {401, 403}:
@@ -91,7 +124,8 @@ def _fetch_via_web_profile_info(loader, username: str) -> Profile:
 
 
 def fetch_profile(loader, username: str) -> Profile:
-    """Resolve a profile; never issue fallback requests after HTTP 429."""
+    """Resolve a profile; stop requesting profiles during an active 429 cooldown."""
+    _ensure_rate_limit_cleared()
     username = normalize_username(username)
     if not username or not re.fullmatch(r"[A-Za-z0-9._]+", username):
         raise ProfileNotExistsException(f"Invalid username: {username}")
@@ -101,11 +135,13 @@ def fetch_profile(loader, username: str) -> Profile:
         pass
     except (ConnectionException, LoginRequiredException) as exc:
         if is_rate_limit_error(exc):
-            raise InstagramRateLimitError(_rate_limit_message()) from exc
+            wait_seconds = _activate_rate_limit(_retry_after_from_error(exc))
+            raise InstagramRateLimitError(_rate_limit_message(wait_seconds)) from exc
         raise
     except Exception as exc:
         if is_rate_limit_error(exc):
-            raise InstagramRateLimitError(_rate_limit_message()) from exc
+            wait_seconds = _activate_rate_limit(_retry_after_from_error(exc))
+            raise InstagramRateLimitError(_rate_limit_message(wait_seconds)) from exc
         # Non-rate-limit GraphQL errors may use the REST fallback.
     try:
         return _fetch_via_web_profile_info(loader, username)

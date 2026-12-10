@@ -1,4 +1,7 @@
 import unittest
+from unittest.mock import patch
+
+import instaloader_service.profile_fetch as profile_fetch
 from types import SimpleNamespace
 
 from instaloader_service.profile_fetch import (
@@ -21,6 +24,12 @@ class FakeSession:
 
 
 class ProfileFetchRateLimitTest(unittest.TestCase):
+    def setUp(self):
+        profile_fetch._rate_limited_until = 0.0
+
+    def tearDown(self):
+        profile_fetch._rate_limited_until = 0.0
+
     def test_http_429_and_retry_after_are_reported(self):
         loader = SimpleNamespace(
             context=SimpleNamespace(
@@ -33,6 +42,23 @@ class ProfileFetchRateLimitTest(unittest.TestCase):
             _fetch_via_web_profile_info(loader, "example")
         self.assertIn("HTTP 429", str(error.exception))
         self.assertIn("90", str(error.exception))
+
+    def test_rate_limit_cooldown_stops_followup_profile_requests(self):
+        loader = SimpleNamespace(
+            context=SimpleNamespace(
+                _session=FakeSession(),
+                request_timeout=5,
+                user_agent="InsDRV test",
+            )
+        )
+        with self.assertRaises(InstagramRateLimitError):
+            _fetch_via_web_profile_info(loader, "example")
+
+        with patch.object(profile_fetch.Profile, "from_username") as profile_request:
+            with self.assertRaises(InstagramRateLimitError) as error:
+                profile_fetch.fetch_profile(loader, "another_account")
+            profile_request.assert_not_called()
+            self.assertIn("seconds", str(error.exception))
 
     def test_rate_limit_detection(self):
         self.assertTrue(is_rate_limit_error(RuntimeError("429 Client Error: Too Many Requests")))
