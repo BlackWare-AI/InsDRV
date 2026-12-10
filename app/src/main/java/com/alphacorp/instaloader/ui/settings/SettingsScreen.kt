@@ -167,81 +167,81 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     }
                     1 -> {
                         SettingsSectionTitle(stringResource(R.string.section_media))
-                        OptionSwitch(stringResource(R.string.media_photos), stringResource(R.string.media_photos_hint), options.downloadPictures) { value ->
+                        OptionSwitch(stringResource(R.string.media_photos), stringResource(R.string.media_photos_hint), options.downloadPictures, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadPictures = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.media_videos), stringResource(R.string.media_videos_hint), options.downloadVideos) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.media_videos), stringResource(R.string.media_videos_hint), options.downloadVideos, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadVideos = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.media_thumbnails), stringResource(R.string.media_thumbnails_hint), options.downloadVideoThumbnails) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.media_thumbnails), stringResource(R.string.media_thumbnails_hint), options.downloadVideoThumbnails, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadVideoThumbnails = value) }
-                        }
-                        OptionTextField(stringResource(R.string.slide_range), stringResource(R.string.slide_range_hint), options.slide) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.slide_range), stringResource(R.string.slide_range_hint), options.slide, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(slide = value) }
-                        }
+                        })
                     }
                     2 -> {
                         SettingsSectionTitle(stringResource(R.string.section_metadata))
-                        OptionSwitch(stringResource(R.string.metadata_json), stringResource(R.string.metadata_json_hint), options.saveMetadata) { value ->
+                        OptionSwitch(stringResource(R.string.metadata_json), stringResource(R.string.metadata_json_hint), options.saveMetadata, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(saveMetadata = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.metadata_compress), stringResource(R.string.metadata_compress_hint), options.compressJson) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.metadata_compress), stringResource(R.string.metadata_compress_hint), options.compressJson, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(compressJson = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.metadata_captions), stringResource(R.string.metadata_captions_hint), options.saveCaptions) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.metadata_captions), stringResource(R.string.metadata_captions_hint), options.saveCaptions, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(saveCaptions = value) }
-                        }
-                        OptionTextField(stringResource(R.string.caption_pattern), stringResource(R.string.caption_pattern_hint), options.postMetadataTxtPattern) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.caption_pattern), stringResource(R.string.caption_pattern_hint), options.postMetadataTxtPattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(postMetadataTxtPattern = value) }
-                        }
-                        OptionTextField(stringResource(R.string.story_metadata_pattern), stringResource(R.string.story_metadata_pattern_hint), options.storyitemMetadataTxtPattern) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.story_metadata_pattern), stringResource(R.string.story_metadata_pattern_hint), options.storyitemMetadataTxtPattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(storyitemMetadataTxtPattern = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.metadata_geotags), stringResource(R.string.metadata_geotags_hint), options.downloadGeotags) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.metadata_geotags), stringResource(R.string.metadata_geotags_hint), options.downloadGeotags, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadGeotags = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.metadata_comments), stringResource(R.string.metadata_comments_hint), options.downloadComments) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.metadata_comments), stringResource(R.string.metadata_comments_hint), options.downloadComments, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(downloadComments = value) }
-                        }
+                        })
                     }
                     3 -> {
                         SettingsSectionTitle(stringResource(R.string.section_profile_content))
-                        OptionSwitch(stringResource(R.string.profile_picture), stringResource(R.string.profile_picture_hint), options.profilePic) { value ->
+                        OptionSwitch(stringResource(R.string.profile_picture), stringResource(R.string.profile_picture_hint), options.profilePic, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(profilePic = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_posts), stringResource(R.string.profile_posts_hint), options.posts) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_posts), stringResource(R.string.profile_posts_hint), options.posts, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(posts = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_stories), stringResource(R.string.profile_stories_hint), options.stories) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_stories), stringResource(R.string.profile_stories_hint), options.stories, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(stories = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_highlights), stringResource(R.string.profile_highlights_hint), options.highlights) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_highlights), stringResource(R.string.profile_highlights_hint), options.highlights, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(highlights = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_reels), stringResource(R.string.profile_reels_hint), options.reels) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_reels), stringResource(R.string.profile_reels_hint), options.reels, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(reels = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_igtv), stringResource(R.string.profile_igtv_hint), options.igtv) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_igtv), stringResource(R.string.profile_igtv_hint), options.igtv, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(igtv = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.profile_tagged), stringResource(R.string.profile_tagged_hint), options.tagged) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.profile_tagged), stringResource(R.string.profile_tagged_hint), options.tagged, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(tagged = value) }
-                        }
+                        })
                     }
                     4 -> {
                         SettingsSectionTitle(stringResource(R.string.section_filters))
-                        OptionSwitch(stringResource(R.string.filter_fast_update), stringResource(R.string.filter_fast_update_hint), options.fastUpdate) { value ->
+                        OptionSwitch(stringResource(R.string.filter_fast_update), stringResource(R.string.filter_fast_update_hint), options.fastUpdate, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(fastUpdate = value) }
-                        }
-                        OptionTextField(stringResource(R.string.filter_max_count), stringResource(R.string.filter_max_count_hint), options.maxCount?.toString().orEmpty()) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.filter_max_count), stringResource(R.string.filter_max_count_hint), options.maxCount?.toString().orEmpty(), onValueChange = { value ->
                             viewModel.updateOptions { it.copy(maxCount = value.toIntOrNull()) }
-                        }
-                        OptionTextField(stringResource(R.string.filter_post), stringResource(R.string.filter_post_hint), options.postFilter) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.filter_post), stringResource(R.string.filter_post_hint), options.postFilter, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(postFilter = value) }
-                        }
-                        OptionTextField(stringResource(R.string.filter_story), stringResource(R.string.filter_story_hint), options.storyitemFilter) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.filter_story), stringResource(R.string.filter_story_hint), options.storyitemFilter, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(storyitemFilter = value) }
-                        }
+                        })
                     }
                     5 -> {
                         SettingsSectionTitle(stringResource(R.string.section_storage))
@@ -255,45 +255,45 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     }
                     6 -> {
                         SettingsSectionTitle(stringResource(R.string.section_paths))
-                        OptionTextField(stringResource(R.string.path_directory), stringResource(R.string.path_directory_hint), options.dirnamePattern) { value ->
+                        OptionTextField(stringResource(R.string.path_directory), stringResource(R.string.path_directory_hint), options.dirnamePattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(dirnamePattern = value) }
-                        }
-                        OptionTextField(stringResource(R.string.path_filename), stringResource(R.string.path_filename_hint), options.filenamePattern) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.path_filename), stringResource(R.string.path_filename_hint), options.filenamePattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(filenamePattern = value) }
-                        }
-                        OptionTextField(stringResource(R.string.path_title), stringResource(R.string.path_title_hint), options.titlePattern) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.path_title), stringResource(R.string.path_title_hint), options.titlePattern, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(titlePattern = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.path_sanitize), stringResource(R.string.path_sanitize_hint), options.sanitizePaths) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.path_sanitize), stringResource(R.string.path_sanitize_hint), options.sanitizePaths, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(sanitizePaths = value) }
-                        }
+                        })
                     }
                     7 -> {
                         SettingsSectionTitle(stringResource(R.string.section_network))
-                        OptionSwitch(stringResource(R.string.network_quiet), stringResource(R.string.network_quiet_hint), options.quiet) { value ->
+                        OptionSwitch(stringResource(R.string.network_quiet), stringResource(R.string.network_quiet_hint), options.quiet, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(quiet = value) }
-                        }
-                        OptionTextField(stringResource(R.string.network_user_agent), stringResource(R.string.network_user_agent_hint), options.userAgent) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.network_user_agent), stringResource(R.string.network_user_agent_hint), options.userAgent, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(userAgent = value) }
-                        }
-                        OptionTextField(stringResource(R.string.network_retries), stringResource(R.string.network_retries_hint), options.maxConnectionAttempts.toString()) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.network_retries), stringResource(R.string.network_retries_hint), options.maxConnectionAttempts.toString(), onValueChange = { value ->
                             viewModel.updateOptions { it.copy(maxConnectionAttempts = value.toIntOrNull() ?: 3) }
-                        }
-                        OptionTextField(stringResource(R.string.network_timeout), stringResource(R.string.network_timeout_hint), options.requestTimeout.toInt().toString()) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.network_timeout), stringResource(R.string.network_timeout_hint), options.requestTimeout.toInt().toString(), onValueChange = { value ->
                             viewModel.updateOptions { it.copy(requestTimeout = value.toDoubleOrNull() ?: 300.0) }
-                        }
-                        OptionSwitch(stringResource(R.string.network_iphone), stringResource(R.string.network_iphone_hint), options.iphoneSupport) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.network_iphone), stringResource(R.string.network_iphone_hint), options.iphoneSupport, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(iphoneSupport = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.network_resume), stringResource(R.string.network_resume_hint), options.enableResume) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.network_resume), stringResource(R.string.network_resume_hint), options.enableResume, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(enableResume = value) }
-                        }
-                        OptionTextField(stringResource(R.string.network_resume_prefix), stringResource(R.string.network_resume_prefix_hint), options.resumePrefix) { value ->
+                        })
+                        OptionTextField(stringResource(R.string.network_resume_prefix), stringResource(R.string.network_resume_prefix_hint), options.resumePrefix, onValueChange = { value ->
                             viewModel.updateOptions { it.copy(resumePrefix = value) }
-                        }
-                        OptionSwitch(stringResource(R.string.network_resume_expiry), stringResource(R.string.network_resume_expiry_hint), options.checkResumeBbd) { value ->
+                        })
+                        OptionSwitch(stringResource(R.string.network_resume_expiry), stringResource(R.string.network_resume_expiry_hint), options.checkResumeBbd, onCheckedChange = { value ->
                             viewModel.updateOptions { it.copy(checkResumeBbd = value) }
-                        }
+                        })
                         OutlinedButton(onClick = viewModel::resetOptions, modifier = Modifier.padding(vertical = 24.dp)) {
                             Text(stringResource(R.string.reset_settings))
                         }
