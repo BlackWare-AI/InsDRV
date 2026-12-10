@@ -117,7 +117,7 @@
     <string name="login_warning_account_title">Hesap riski</string>
     <string name="login_warning_account">Instagram, otomatik indirme yapan hesapları geçici olarak kısıtlayabilir veya kalıcı olarak kapatabilir. Kaybetmeyi göze alabileceğiniz ikincil bir hesap kullanın, indirmeleri sınırlı tutun ve giriş işleminin tüm riskini kabul ettiğinizi unutmayın.</string>
     <string name="login_warning_privacy_title">Giriş gizliliği</string>
-    <string name="login_warning_privacy">Uygulama içindeki Instagram sayfasından giriş yapın. Şifreniz ve doğrulama kodunuz doğrudan Instagram&apos;a gider; uygulama bunları yerel giriş alanlarında toplamaz veya Python ya da geliştirici sunucusuna göndermez. “Bu hesabı kullan” düğmesine bastıktan sonra doğrulanmış oturum çerezleri ve tarayıcı kimliği uygulamanın şifreli depolama alanına kaydedilir. Çerezler hesabınıza erişim sağlayabilir. Oturumu kapatmak kayıtlı oturumu ve WebView çerezlerini siler.</string>
+    <string name="login_warning_privacy">Uygulama içindeki Instagram sayfasından giriş yapın. Şifreniz ve doğrulama kodunuz doğrudan Instagram’a gider; uygulama bunları yerel giriş alanlarında toplamaz veya Python ya da geliştirici sunucusuna göndermez. “Bu hesabı kullan” düğmesine bastıktan sonra doğrulanmış oturum çerezleri ve tarayıcı kimliği uygulamanın şifreli depolama alanına kaydedilir. Çerezler hesabınıza erişim sağlayabilir. Oturumu kapatmak kayıtlı oturumu ve WebView çerezlerini siler.</string>
     <string name="about_title">Hakkında</string>
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_description">Instaloader altyapısını kullanan, bulut arşivlemeye hazırlanan InsDRV Instagram medya arşivleyicisi.</string>
@@ -127,7 +127,7 @@
     <string name="download_channel_name">İndirmeler</string>
     <string name="notification_completed">Tamamlandı: %1$d</string>
     <string name="story_accounts">Hikâyesi izlenecek hesaplar</string>
-    <string name="story_accounts_description">InsDRV&apos;nin kontrol etmesini istediğiniz Instagram hesaplarını ekleyin. Devre dışı bırakılan hesaplar listede kalır ancak yeni taramalara katılmaz.</string>
+    <string name="story_accounts_description">InsDRV’nin kontrol etmesini istediğiniz Instagram hesaplarını ekleyin. Devre dışı bırakılan hesaplar listede kalır ancak yeni taramalara katılmaz.</string>
     <string name="instagram_username">Instagram kullanıcı adı</string>
     <string name="add_account">Ekle</string>
     <string name="remove_account">Hesabı kaldır</string>
