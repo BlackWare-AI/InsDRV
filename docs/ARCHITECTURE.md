@@ -53,19 +53,22 @@ Use AndroidX WorkManager for deferrable periodic scans with network constraints 
 - [x] Preserve GPL-3.0 and upstream attribution.
 - [x] Set InsDRV application ID, app label, and version.
 - [x] Remove Python bytecode caches and checked-in release metadata.
-- [ ] Verify a clean debug build in CI.
+- [x] Verify a clean debug build and unit tests in CI (run 48627424137).
 
 ### M1 — Watchlist and scheduler
 - [x] Persistent selected-account list.
-- [ ] Account enable/disable and profile metadata.
-- [ ] Unique WorkManager job with configurable periodic interval (default target: 60 minutes).
-- [ ] Worker status, last scan time, and retry/error history.
+- [x] Account enable/disable.
+- [x] Unique WorkManager job with one-hour target interval and network constraint.
+- [x] Immediate scan action.
+- [ ] Followee discovery, profile metadata, worker status, last scan time, and retry/error history.
 
 ### M2 — Story collector
-- [ ] Enumerate active story items for selected accounts with the authenticated session.
-- [ ] Record stable media IDs, owner IDs, timestamps, media type, and source URL.
-- [ ] Add per-account throttling and bounded retries.
-- [ ] Unit tests for item identity and duplicate ledger.
+- [x] Enumerate active story items for selected accounts with the authenticated session.
+- [x] Record media IDs, owner IDs, timestamps, media type, and private staging path.
+- [x] Prevent duplicate collection using owner ID + media ID.
+- [x] Calculate and persist SHA-256 for staged media.
+- [ ] Add per-account throttling, bounded retries, and result visibility.
+- [ ] Unit tests for story identity and duplicate ledger.
 
 ### M3 — Google Drive
 - [ ] Google authorization flow and encrypted token store.
