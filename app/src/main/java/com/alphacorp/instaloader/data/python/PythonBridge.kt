@@ -1,11 +1,14 @@
 package com.alphacorp.instaloader.data.python
 
+import com.alphacorp.instaloader.data.model.CollectedStory
+import com.alphacorp.instaloader.data.model.StoryCollectionResult
 import com.alphacorp.instaloader.data.model.DownloadOptions
 import com.alphacorp.instaloader.data.model.DownloadProgress
 import com.alphacorp.instaloader.data.model.DownloadTargetType
 import com.alphacorp.instaloader.data.model.InstagramSession
 import com.chaquo.python.PyObject
 import com.chaquo.python.Python
+import org.json.JSONArray
 import org.json.JSONObject
 
 class PythonBridge {
@@ -30,6 +33,57 @@ class PythonBridge {
             options.toPyDict(baseDir, session),
             callback,
         )
+    }
+
+
+    fun collectStories(
+        usernames: List<String>,
+        knownMediaIds: Set<String>,
+        baseDirectory: String,
+        session: InstagramSession,
+    ): StoryCollectionResult {
+        val entries = arrayOf(
+            arrayOf<Any>("quiet", true),
+            arrayOf<Any>("download_pictures", true),
+            arrayOf<Any>("download_videos", true),
+            arrayOf<Any>("download_video_thumbnails", false),
+            arrayOf<Any>("session_username", session.username),
+            arrayOf<Any>("session_cookies_json", session.cookiesJson),
+            arrayOf<Any>("session_user_agent", session.userAgent),
+        )
+        val options = builtins.callAttr("dict", entries)
+        val response = module.callAttr(
+            "collect_stories",
+            JSONArray(usernames).toString(),
+            JSONArray(knownMediaIds.toList()).toString(),
+            baseDirectory,
+            options,
+        ).toString()
+        val payload = JSONObject(response)
+        val items = payload.optJSONArray("items") ?: JSONArray()
+        val stories = buildList {
+            for (index in 0 until items.length()) {
+                val item = items.optJSONObject(index) ?: continue
+                add(
+                    CollectedStory(
+                        mediaId = item.getString("media_id"),
+                        username = item.getString("username"),
+                        ownerId = item.getString("owner_id"),
+                        publishedAt = item.getLong("published_at"),
+                        mediaType = item.getString("media_type"),
+                        localPath = item.getString("local_path"),
+                    ),
+                )
+            }
+        }
+        val errors = buildList {
+            val array = payload.optJSONArray("errors") ?: JSONArray()
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                add("@${item.optString("username", "unknown")}: ${item.optString("error", "unknown error")}")
+            }
+        }
+        return StoryCollectionResult(stories, errors)
     }
 
     fun getPostCount(username: String, options: DownloadOptions, session: InstagramSession?): Int {
