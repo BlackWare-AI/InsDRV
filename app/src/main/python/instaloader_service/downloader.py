@@ -427,6 +427,9 @@ def collect_stories(
             errors.append({"username": username, "error": type(exc).__name__})
 
     items = []
+    if not profiles:
+        return json.dumps({"items": [], "errors": errors}, separators=(",", ":"))
+
     for story in loader.get_stories(userids=[profile.userid for profile in profiles]):
         username = story.owner_username.lower()
         for item in story.get_items():
