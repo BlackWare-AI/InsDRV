@@ -1,6 +1,7 @@
 package com.alphacorp.instaloader.data.python
 
 import com.alphacorp.instaloader.data.model.CollectedStory
+import com.alphacorp.instaloader.data.model.WatchedAccount
 import com.alphacorp.instaloader.data.model.StoryCollectionResult
 import com.alphacorp.instaloader.data.model.DownloadOptions
 import com.alphacorp.instaloader.data.model.DownloadProgress
@@ -37,7 +38,7 @@ class PythonBridge {
 
 
     fun collectStories(
-        usernames: List<String>,
+        accounts: List<WatchedAccount>,
         knownMediaIds: Set<String>,
         baseDirectory: String,
         session: InstagramSession,
@@ -52,9 +53,18 @@ class PythonBridge {
             arrayOf<Any>("session_user_agent", session.userAgent),
         )
         val options = builtins.callAttr("dict", entries)
+        val accountPayload = JSONArray().apply {
+            accounts.forEach { account ->
+                put(
+                    JSONObject()
+                        .put("username", account.username)
+                        .put("user_id", account.userId ?: JSONObject.NULL),
+                )
+            }
+        }
         val response = module.callAttr(
             "collect_stories",
-            JSONArray(usernames).toString(),
+            accountPayload.toString(),
             JSONArray(knownMediaIds.toList()).toString(),
             baseDirectory,
             options,
@@ -84,7 +94,21 @@ class PythonBridge {
                 add("@${item.optString("username", "unknown")}: ${item.optString("error", "unknown error")}")
             }
         }
-        return StoryCollectionResult(stories, errors)
+        val resolvedIds = buildMap {
+            val resolved = payload.optJSONObject("resolved_accounts") ?: JSONObject()
+            val keys = resolved.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = resolved.optString(key)
+                if (key.isNotBlank() && value.isNotBlank()) put(key, value)
+            }
+        }
+        return StoryCollectionResult(
+            stories = stories,
+            errors = errors,
+            resolvedAccountIds = resolvedIds,
+            rateLimited = payload.optBoolean("rate_limited", false),
+        )
     }
 
     fun getPostCount(username: String, options: DownloadOptions, session: InstagramSession?): Int {
