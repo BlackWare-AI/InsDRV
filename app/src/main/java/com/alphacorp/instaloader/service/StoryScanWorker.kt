@@ -10,6 +10,8 @@ import com.alphacorp.instaloader.data.python.PythonBridge
 import com.alphacorp.instaloader.di.AppModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 class StoryScanWorker(
@@ -17,7 +19,8 @@ class StoryScanWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+    override suspend fun doWork(): Result = StoryScanGuard.mutex.withLock {
+        withContext(Dispatchers.IO) {
         val accounts = WatchlistStore(applicationContext)
             .getAll()
             .filter { it.enabled }
@@ -69,5 +72,10 @@ class StoryScanWorker(
                 )
             }
         }
+        }
     }
+}
+
+internal object StoryScanGuard {
+    val mutex = Mutex()
 }
