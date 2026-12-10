@@ -31,7 +31,17 @@ jobs:
           PYTHONPATH=app/src/main/python python -m unittest discover -s app/src/test/python -v
 
       - name: Build and run Android unit tests
-        run: sh docker/build-apk.sh testDebugUnitTest assembleDebug
+        env:
+          INSDRV_DEBUG_KEYSTORE: ${{ secrets.INSDRV_DEBUG_KEYSTORE_BASE64 != '' && 'true' || '' }}
+          INSDRV_DEBUG_KEYSTORE_BASE64: ${{ secrets.INSDRV_DEBUG_KEYSTORE_BASE64 }}
+          INSDRV_DEBUG_STORE_PASSWORD: ${{ secrets.INSDRV_DEBUG_STORE_PASSWORD }}
+          INSDRV_DEBUG_KEY_ALIAS: ${{ secrets.INSDRV_DEBUG_KEY_ALIAS }}
+          INSDRV_DEBUG_KEY_PASSWORD: ${{ secrets.INSDRV_DEBUG_KEY_PASSWORD }}
+        run: |
+          if [ -n "$INSDRV_DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$INSDRV_DEBUG_KEYSTORE_BASE64" | base64 --decode > insdrv-debug.keystore
+          fi
+          sh docker/build-apk.sh testDebugUnitTest assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
