@@ -35,6 +35,10 @@ class CookieHeaderTest(unittest.TestCase):
         with self.assertRaises(LoginException):
             session.parse_cookie_header("sessionid=; csrftoken=present")
 
+    def test_requires_csrf_cookie_for_instaloader_session_restore(self):
+        with self.assertRaises(LoginException):
+            session.parse_cookie_header("sessionid=present")
+
     def test_rejects_empty_header(self):
         with self.assertRaises(LoginException):
             session.parse_cookie_header(" ; ; ")
