@@ -139,4 +139,20 @@
     <string name="story_scan_queued">Hikâye kontrolü sıraya alındı. Android arka plan işlemini geciktirebilir.</string>
     <string name="story_staging_notice">Geçici depolama: Google Drive yüklemesi tamamlanana kadar hikâye medyaları uygulamanın özel alanında saklanır. Şimdilik otomatik kontrolü kapalı tutun.</string>
     <string name="watchlist_add_error">Hesap eklenemedi.</string>
+
+    <string name="saved_files">Kaydedilen dosyalar</string>
+    <string name="saved_files_empty">Kaydedilen fotoğraf ve videolar burada görünür.</string>
+    <string name="file_type_video">Video</string>
+    <string name="file_type_photo">Fotoğraf</string>
+    <string name="open_file_accessibility">%1$s dosyasını aç</string>
+    <string name="download_status_downloading">İndiriliyor</string>
+    <string name="progress_total_percent">Toplam %% %1$d</string>
+    <string name="progress_file_percent">Dosya %% %1$d · %2$s / %3$s</string>
+    <string name="progress_file_downloaded">%1$s indirildi</string>
+    <string name="download_status_finished">İndirme tamamlandı</string>
+    <string name="download_status_cancelled">İndirme iptal edildi</string>
+    <string name="download_status_failed">İndirme başarısız</string>
+    <string name="hide_details">Ayrıntıları gizle</string>
+    <string name="show_details">Ayrıntıları göster</string>
+    <string name="copy_details">Ayrıntıları kopyala</string>
 </resources>
