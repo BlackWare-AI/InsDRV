@@ -38,6 +38,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     clipboardReadEvents: StateFlow<ClipboardReadEvent>,
     onOpenSettings: () -> Unit,
+    onOpenWatchlist: () -> Unit,
     onOpenLogin: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +78,7 @@ fun HomeScreen(
             HomeHeroHeader(
                 onOpenLogin = onOpenLogin,
                 onOpenSettings = onOpenSettings,
+                onOpenWatchlist = onOpenWatchlist,
             )
 
             Column(
