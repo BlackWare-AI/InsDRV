@@ -8,6 +8,7 @@ from instaloader_service import (
     cancel_download,
     download_with_options as _download_with_options,
     get_post_count,
+    collect_stories as _collect_stories,
 )
 from instaloader_service.session import (
     legacy_session_json as _legacy_session_json,
@@ -100,3 +101,18 @@ __all__ = [
     "legacy_session_json",
     "verify_browser_session",
 ]
+
+
+def collect_stories(
+    usernames_json: str,
+    known_media_ids_json: str,
+    base_dir: str,
+    options: Any,
+) -> str:
+    """Kotlin entry point for selected-account story collection."""
+    return _collect_stories(
+        str(usernames_json),
+        str(known_media_ids_json),
+        str(base_dir),
+        _to_python_dict(options),
+    )
