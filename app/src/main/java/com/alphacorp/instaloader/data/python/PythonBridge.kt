@@ -72,6 +72,7 @@ class PythonBridge {
                         publishedAt = item.getLong("published_at"),
                         mediaType = item.getString("media_type"),
                         localPath = item.getString("local_path"),
+                        sha256 = item.getString("sha256"),
                     ),
                 )
             }
