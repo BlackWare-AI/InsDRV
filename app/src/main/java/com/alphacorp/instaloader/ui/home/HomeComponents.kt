@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -16,9 +17,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -74,41 +72,27 @@ fun HomeBottomBar(
     onOpenActivity: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val colors = NavigationBarItemDefaults.colors(
-        unselectedIconColor = Color.White,
-        unselectedTextColor = Color.White,
-        selectedIconColor = Color.Black,
-        selectedTextColor = Color.White,
-        indicatorColor = Color(0xFF303030),
-    )
-    NavigationBar(containerColor = Color.Black, contentColor = Color.White, tonalElevation = 0.dp) {
-        NavigationBarItem(
-            selected = false,
-            onClick = onOpenWatchlist,
-            icon = { Icon(Icons.Default.People, contentDescription = null) },
-            label = { Text(stringResource(R.string.story_accounts), maxLines = 1) },
-            colors = colors,
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onOpenLogin,
-            icon = { Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null) },
-            label = { Text(stringResource(R.string.login), maxLines = 1) },
-            colors = colors,
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onOpenActivity,
-            icon = { Icon(Icons.Default.History, contentDescription = null) },
-            label = { Text(stringResource(R.string.activity_title), maxLines = 1) },
-            colors = colors,
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onOpenSettings,
-            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-            label = { Text(stringResource(R.string.settings), maxLines = 1) },
-            colors = colors,
-        )
+    androidx.compose.material3.Surface(color = Color.Black, tonalElevation = 0.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.Start),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onOpenWatchlist) {
+                Icon(Icons.Default.People, contentDescription = stringResource(R.string.story_accounts), tint = Color.White)
+            }
+            IconButton(onClick = onOpenLogin) {
+                Icon(Icons.AutoMirrored.Filled.Login, contentDescription = stringResource(R.string.login), tint = Color.White)
+            }
+            IconButton(onClick = onOpenActivity) {
+                Icon(Icons.Default.History, contentDescription = stringResource(R.string.activity_title), tint = Color.White)
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings), tint = Color.White)
+            }
+        }
     }
 }
