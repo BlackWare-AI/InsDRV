@@ -59,4 +59,9 @@
     <string name="remove_account">Remove account</string>
     <string name="story_accounts_empty">No accounts selected yet.</string>
     <string name="story_watchlist_stage_notice">The account list is saved on this device. Automatic story checks and Google Drive upload are not enabled in this build yet.</string>
+    <string name="story_auto_scan">Automatic story checks</string>
+    <string name="story_auto_scan_hint">Run a best-effort background check about once per hour while connected.</string>
+    <string name="story_scan_now">Check selected accounts now</string>
+    <string name="story_scan_queued">Story check queued. Android may delay background work.</string>
+    <string name="story_staging_notice">Temporary stage: story media is saved in private app storage until Google Drive upload is implemented. Do not leave automatic checks enabled for long periods yet.</string>
 </resources>
