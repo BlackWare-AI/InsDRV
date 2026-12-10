@@ -35,6 +35,10 @@ docker run --rm \
     --env HOME=/tmp \
     --env JAVA_TOOL_OPTIONS=-Duser.home=/tmp \
     --env GRADLE_USER_HOME=/tmp/gradle-home \
+    --env INSDRV_DEBUG_KEYSTORE \
+    --env INSDRV_DEBUG_STORE_PASSWORD \
+    --env INSDRV_DEBUG_KEY_ALIAS \
+    --env INSDRV_DEBUG_KEY_PASSWORD \
     --volume "${gradle_cache_volume}:/tmp/gradle-home" \
     --volume "${android_home_volume}:/tmp/.android" \
     --volume "${project_root}:/workspace" \
