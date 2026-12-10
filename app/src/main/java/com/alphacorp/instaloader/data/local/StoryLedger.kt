@@ -35,12 +35,12 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     @Synchronized
-    fun knownMediaIds(): Set<String> {
-        val ids = LinkedHashSet<String>()
+    fun knownStoryKeys(): Set<String> {
+        val keys = LinkedHashSet<String>()
         readableDatabase.query(
             true,
             TABLE_STORIES,
-            arrayOf(COLUMN_MEDIA_ID),
+            arrayOf(COLUMN_OWNER_ID, COLUMN_MEDIA_ID),
             null,
             null,
             null,
@@ -49,10 +49,10 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
             null,
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                ids += cursor.getString(0)
+                keys += "${cursor.getString(0)}:${cursor.getString(1)}"
             }
         }
-        return ids
+        return keys
     }
 
     @Synchronized
