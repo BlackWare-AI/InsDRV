@@ -40,13 +40,24 @@ class WatchlistStore(context: Context) {
         getAll().filterNot { it.username == username }.also(::save)
     }
 
+    fun updateUserIds(ids: Map<String, String>): List<WatchedAccount> = synchronized(lock) {
+        if (ids.isEmpty()) return@synchronized getAll()
+        val normalized = ids.mapKeys { normalizeUsername(it.key) }
+        getAll().map { account ->
+            val userId = normalized[account.username]
+            if (userId.isNullOrBlank() || account.userId == userId) account
+            else account.copy(userId = userId)
+        }.also(::save)
+    }
+
     private fun save(accounts: List<WatchedAccount>) {
         val json = JSONArray()
         accounts.forEach { account ->
             json.put(
                 JSONObject()
                     .put("username", account.username)
-                    .put("enabled", account.enabled),
+                    .put("enabled", account.enabled)
+                    .put("user_id", account.userId),
             )
         }
         check(preferences.edit().putString(KEY_ACCOUNTS, json.toString()).commit()) {
@@ -61,7 +72,8 @@ class WatchlistStore(context: Context) {
                 val item = json.optJSONObject(index) ?: continue
                 val username = normalizeUsername(item.optString("username"))
                 if (USERNAME_PATTERN.matches(username) && none { it.username == username }) {
-                    add(WatchedAccount(username, item.optBoolean("enabled", true)))
+                    val userId = item.optString("user_id").takeIf { it.isNotBlank() && it != "null" }
+                    add(WatchedAccount(username, item.optBoolean("enabled", true), userId))
                 }
             }
         }
