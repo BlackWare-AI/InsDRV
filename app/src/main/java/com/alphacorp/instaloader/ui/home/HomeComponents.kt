@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.AssistChip
@@ -45,6 +46,7 @@ import com.alphacorp.instaloader.R
 fun HomeHeroHeader(
     onOpenLogin: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenWatchlist: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -60,7 +62,7 @@ fun HomeHeroHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "InstaLoaderApp Plus",
+                text = stringResource(R.string.app_name),
                 modifier = Modifier.weight(1f),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
@@ -68,6 +70,13 @@ fun HomeHeroHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            IconButton(onClick = onOpenWatchlist) {
+                Icon(
+                    Icons.Default.People,
+                    contentDescription = stringResource(R.string.story_accounts),
+                    tint = Color.White,
+                )
+            }
             IconButton(onClick = onOpenLogin) {
                 Icon(
                     Icons.AutoMirrored.Filled.Login,
