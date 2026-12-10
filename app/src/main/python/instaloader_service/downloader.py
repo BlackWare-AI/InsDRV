@@ -18,6 +18,7 @@ from instaloader_service.profile_fetch import (
     fetch_profile_or_raise_private,
     is_rate_limit_error,
     activate_rate_limit,
+    reset_rate_limit_backoff,
     normalize_username,
 )
 from instaloader_service.progress import merge_progress
@@ -545,6 +546,8 @@ def collect_stories(
         errors.append({"username": "*", "error": limit_message})
         rate_limited = True
 
+    if not rate_limited:
+        reset_rate_limit_backoff()
     return json.dumps({
         "items": items,
         "errors": errors,
