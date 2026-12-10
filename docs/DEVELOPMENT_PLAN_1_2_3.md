@@ -43,7 +43,7 @@ Run a scan about once per hour while the phone is online, recover the schedule a
 - [x] Add an immediate one-time scan action.
 - [x] Refresh/cancel periodic work when the watchlist changes and when the app starts.
 - [ ] Show scan state, last run, next eligible run, number collected, and errors in the UI.
-- [ ] Prevent overlapping manual and periodic scans with one shared unique-work chain.
+- [x] Prevent overlapping manual and periodic scans with an in-process worker mutex.
 - [ ] Persist a concise run history.
 - [ ] Add per-account cooldown and retry classification for login, private-account, rate-limit, and network errors.
 - [ ] Add boot/process-recovery tests and Android 14+ device validation.
@@ -75,10 +75,11 @@ For every enabled account, collect all accessible active story photos and videos
 - [x] Download photo/video media to a private app cache staging directory.
 - [x] Store account ID, username, media ID, publication timestamp, media type, and local path in SQLite.
 - [x] Avoid repeat collection using the composite key `owner_id:media_id`.
-- [ ] Add SHA-256 for every downloaded object and store it in the ledger.
+- [x] Add SHA-256 for every downloaded object and store it in the ledger.
 - [ ] Record media URL/metadata needed by the future Drive upload pipeline without logging private URLs.
 - [ ] Make collection resumable per account, so a failure for one account does not discard successes from others.
-- [ ] Add tests with mocked Instaloader Story/StoryItem objects.
+- [ ] Add integration tests with mocked Instaloader Story/StoryItem objects.
+- [x] Add unit tests for account-scoped story identity and chunked SHA-256 helper.
 - [ ] Replace local staging with bounded-memory direct-to-Drive streaming in the Drive workstream.
 - [ ] Verify all downloads and uploads on a real device with accounts/content the user is authorized to access.
 
