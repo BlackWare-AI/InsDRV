@@ -37,6 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.alphacorp.instaloader.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -68,7 +70,7 @@ fun SavedFilesSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Saved files",
+                text = stringResource(R.string.saved_files),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -88,7 +90,7 @@ fun SavedFilesSection(
                 contentAlignment = Alignment.TopStart,
             ) {
                 Text(
-                    text = "Saved photos and videos will appear here.",
+                    text = stringResource(R.string.saved_files_empty),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -138,9 +140,9 @@ private fun SavedFileRow(
                 overflow = TextOverflow.Ellipsis,
             )
             val mediaType = if (file.extension.lowercase(Locale.ROOT) in VIDEO_FILE_EXTENSIONS) {
-                "Video"
+                stringResource(R.string.file_type_video)
             } else {
-                "Photo"
+                stringResource(R.string.file_type_photo)
             }
             Text(
                 text = "$mediaType · ${FileSizeFormatter.format(file.length())}",
@@ -152,7 +154,7 @@ private fun SavedFileRow(
         }
         Icon(
             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-            contentDescription = "Open ${file.name}",
+            contentDescription = stringResource(R.string.open_file_accessibility, file.name),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
