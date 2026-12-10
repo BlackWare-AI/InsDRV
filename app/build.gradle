@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.chaquopy)
 }
 
+def stableDebugSigningEnabled = System.getenv("INSDRV_DEBUG_KEYSTORE") == "true"
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
@@ -20,8 +21,8 @@ android {
         applicationId "com.blackware.insdrv"
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 2
+        versionName "0.1.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -31,6 +32,14 @@ android {
     }
 
     signingConfigs {
+        if (stableDebugSigningEnabled) {
+            stableDebug {
+                storeFile rootProject.file("insdrv-debug.keystore")
+                storePassword System.getenv("INSDRV_DEBUG_STORE_PASSWORD")
+                keyAlias System.getenv("INSDRV_DEBUG_KEY_ALIAS")
+                keyPassword System.getenv("INSDRV_DEBUG_KEY_PASSWORD")
+            }
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 storeFile rootProject.file(keystoreProperties["storeFile"])
@@ -42,6 +51,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (stableDebugSigningEnabled) {
+                signingConfig signingConfigs.stableDebug
+            }
+        }
         release {
             minifyEnabled true
             shrinkResources true
