@@ -50,11 +50,12 @@ class StoryScanWorker(
                 baseDirectory = stagingDirectory.absolutePath,
                 session = session,
             )
-            ledger.save(collected)
+            ledger.save(collected.stories)
             Result.success(
                 Data.Builder()
-                    .putInt("collected_count", collected.size)
+                    .putInt("collected_count", collected.stories.size)
                     .putInt("ledger_count", ledger.count())
+                    .putStringArray("account_errors", collected.errors.toTypedArray())
                     .build(),
             )
         } catch (error: Exception) {
