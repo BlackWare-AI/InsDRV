@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,13 +40,12 @@ import java.util.Locale
 @Composable
 fun ActivityScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    var retentionDays by remember { mutableStateOf(7) }
-    var entries by remember { mutableStateOf(OperationLogStore.getAll(context, retentionDays)) }
+    var entries by remember { mutableStateOf(OperationLogStore.getAll(context)) }
     var storyCount by remember { mutableStateOf(StoryLedger(context).count()) }
     val formatter = remember { SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()) }
 
     fun refresh() {
-        entries = OperationLogStore.getAll(context, retentionDays)
+        entries = OperationLogStore.getAll(context)
         storyCount = StoryLedger(context).count()
     }
 
@@ -72,22 +70,6 @@ fun ActivityScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.activity_range), style = MaterialTheme.typography.labelLarge)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf(7, 14, 21, 30).forEach { days ->
-                    FilterChip(
-                        selected = retentionDays == days,
-                        onClick = {
-                            retentionDays = days
-                            entries = OperationLogStore.getAll(context, days)
-                        },
-                        label = { Text(stringResource(R.string.activity_days, days)) },
-                    )
-                }
-            }
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
