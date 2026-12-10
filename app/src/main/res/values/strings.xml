@@ -52,4 +52,11 @@
     <string name="view_github">View on GitHub</string>
     <string name="download_channel_name">Downloads</string>
     <string name="notification_completed">Completed: %1$d</string>
+    <string name="story_accounts">Story accounts</string>
+    <string name="story_accounts_description">Add the Instagram accounts you want InsDRV to monitor. Disabled accounts are kept in the list but excluded from future collection.</string>
+    <string name="instagram_username">Instagram username</string>
+    <string name="add_account">Add</string>
+    <string name="remove_account">Remove account</string>
+    <string name="story_accounts_empty">No accounts selected yet.</string>
+    <string name="story_watchlist_stage_notice">The account list is saved on this device. Automatic story checks and Google Drive upload are not enabled in this build yet.</string>
 </resources>
