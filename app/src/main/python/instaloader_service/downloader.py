@@ -147,7 +147,7 @@ def download_with_options(
     base_dir = options.get("base_dir") or os.path.join(
         os.environ.get("EXTERNAL_STORAGE", "/storage/emulated/0"),
         "Download",
-        "InstaLoaderApp",
+        "InsDRV",
     )
     os.makedirs(base_dir, exist_ok=True)
 
