@@ -26,9 +26,11 @@ class FakeSession:
 class ProfileFetchRateLimitTest(unittest.TestCase):
     def setUp(self):
         profile_fetch._rate_limited_until = 0.0
+        profile_fetch._rate_limit_failure_count = 0
 
     def tearDown(self):
         profile_fetch._rate_limited_until = 0.0
+        profile_fetch._rate_limit_failure_count = 0
 
     def test_http_429_and_retry_after_are_reported(self):
         loader = SimpleNamespace(
@@ -61,6 +63,13 @@ class ProfileFetchRateLimitTest(unittest.TestCase):
                 profile_fetch.fetch_profile(loader, "another_account")
             profile_request.assert_not_called()
             self.assertIn("seconds", str(error.exception))
+
+    def test_missing_retry_after_uses_bounded_exponential_backoff(self):
+        first = profile_fetch._activate_rate_limit()
+        self.assertEqual(first, 60)
+        profile_fetch._rate_limited_until = 0.0
+        second = profile_fetch._activate_rate_limit()
+        self.assertEqual(second, 120)
 
     def test_rate_limit_detection(self):
         self.assertTrue(is_rate_limit_error(RuntimeError("429 Client Error: Too Many Requests")))
