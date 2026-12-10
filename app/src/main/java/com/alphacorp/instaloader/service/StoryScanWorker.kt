@@ -23,7 +23,8 @@ class StoryScanWorker(
     override suspend fun doWork(): Result = StoryScanGuard.mutex.withLock {
         withContext(Dispatchers.IO) {
             val context = applicationContext
-            val accounts = WatchlistStore(context).getAll().filter { it.enabled }.map { it.username }
+            val watchlist = WatchlistStore(context)
+            val accounts = watchlist.getAll().filter { it.enabled }
             if (accounts.isEmpty()) {
                 OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
                     context.getString(R.string.activity_skipped), context.getString(R.string.activity_no_enabled_accounts))
@@ -46,15 +47,30 @@ class StoryScanWorker(
             val ledger = StoryLedger(context)
             try {
                 val collected = PythonBridge().collectStories(
-                    usernames = accounts,
+                    accounts = accounts,
                     knownMediaIds = ledger.knownStoryKeys(),
                     baseDirectory = File(context.cacheDir, "story-staging").absolutePath,
                     session = session,
                 )
+                watchlist.updateUserIds(collected.resolvedAccountIds)
                 ledger.save(collected.stories)
                 collected.errors.forEach { error ->
                     OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
                         context.getString(R.string.activity_partial), error)
+                }
+                if (collected.rateLimited) {
+                    val detail = collected.errors.joinToString("; ").ifBlank {
+                        "Instagram temporarily limited story requests."
+                    }
+                    OperationLogStore.record(
+                        context,
+                        context.getString(R.string.activity_story_scan),
+                        context.getString(R.string.activity_failed),
+                        detail,
+                    )
+                    return@withContext Result.failure(
+                        Data.Builder().putString("error", detail).build(),
+                    )
                 }
                 val details = context.getString(
                     R.string.activity_scan_summary,
