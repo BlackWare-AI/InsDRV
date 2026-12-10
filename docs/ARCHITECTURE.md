@@ -56,7 +56,7 @@ Use AndroidX WorkManager for deferrable periodic scans with network constraints 
 - [ ] Verify a clean debug build in CI.
 
 ### M1 — Watchlist and scheduler
-- [ ] Persistent selected-account list.
+- [x] Persistent selected-account list.
 - [ ] Account enable/disable and profile metadata.
 - [ ] Unique WorkManager job with configurable periodic interval (default target: 60 minutes).
 - [ ] Worker status, last scan time, and retry/error history.
