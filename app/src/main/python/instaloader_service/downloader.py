@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import time
@@ -378,3 +379,86 @@ def extract_shortcode(url_or_code: str) -> str:
         if match:
             return match.group(1)
     return value
+
+
+def collect_stories(
+    usernames_json: str,
+    known_media_ids_json: str,
+    base_dir: str,
+    options: Dict[str, Any],
+) -> str:
+    """Collect currently available story media for selected accounts.
+
+    Instaloader's get_stories API does not mark stories as seen. Files are
+    staged in app-private storage until the Google Drive uploader is added.
+    """
+    _reset_cancel()
+    usernames = json.loads(usernames_json)
+    known_media_ids = {str(value) for value in json.loads(known_media_ids_json)}
+    if not isinstance(usernames, list):
+        raise ValueError("The selected account list is invalid.")
+    usernames = list(dict.fromkeys(normalize_username(str(name)) for name in usernames))
+    if not usernames:
+        return json.dumps({"items": [], "errors": []})
+
+    loader = build_instaloader(options)
+    apply_session(
+        loader,
+        options.get("session_username"),
+        options.get("session_cookies_json"),
+    )
+    if not loader.context.is_logged_in:
+        raise RuntimeError("Instagram login is required to collect stories.")
+
+    os.makedirs(base_dir, exist_ok=True)
+    loader.download_pictures = True
+    loader.download_videos = True
+    loader.download_video_thumbnails = False
+    loader.dirname_pattern = os.path.join(base_dir, "{target}", "{date_local:%Y-%m-%d}")
+    loader.filename_pattern = "{date_utc:%Y-%m-%d_%H-%M-%S}_UTC_{mediaid}"
+
+    profiles = []
+    errors = []
+    for username in usernames:
+        _check_cancelled(None)
+        try:
+            profiles.append(fetch_profile_or_raise_private(loader, username))
+        except Exception as exc:
+            errors.append({"username": username, "error": type(exc).__name__})
+
+    items = []
+    for story in loader.get_stories(userids=[profile.userid for profile in profiles]):
+        username = story.owner_username.lower()
+        for item in story.get_items():
+            _check_cancelled(None)
+            media_id = str(item.mediaid)
+            if media_id in known_media_ids:
+                continue
+
+            date_local = item.date_local
+            target_dir = os.path.join(base_dir, username, date_local.strftime("%Y-%m-%d"))
+            filename = loader.format_filename(item, target=username)
+            base_path = os.path.join(target_dir, filename)
+            try:
+                loader.download_storyitem(item, target=username)
+                candidates = (
+                    [base_path + ".mp4", base_path + ".jpg"]
+                    if item.is_video
+                    else [base_path + ".jpg"]
+                )
+                saved_path = next((path for path in candidates if os.path.isfile(path)), None)
+                if saved_path is None:
+                    continue
+                items.append({
+                    "media_id": media_id,
+                    "username": username,
+                    "owner_id": str(item.owner_id),
+                    "published_at": int(date_local.timestamp()),
+                    "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
+                    "local_path": os.path.abspath(saved_path),
+                })
+                known_media_ids.add(media_id)
+            except Exception as exc:
+                errors.append({"username": username, "media_id": media_id, "error": type(exc).__name__})
+
+    return json.dumps({"items": items, "errors": errors}, separators=(",", ":"))
