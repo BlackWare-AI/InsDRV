@@ -5,10 +5,12 @@ from instaloader_service.downloader import (
     download_with_options,
     get_post_count,
     is_cancelled,
+    collect_stories,
 )
 __all__ = [
     "cancel_download",
     "download_with_options",
     "get_post_count",
     "is_cancelled",
+    "collect_stories",
 ]
