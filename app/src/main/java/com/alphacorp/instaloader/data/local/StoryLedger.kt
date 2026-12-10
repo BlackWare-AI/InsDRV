@@ -23,6 +23,7 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
                 $COLUMN_PUBLISHED_AT INTEGER NOT NULL,
                 $COLUMN_MEDIA_TYPE TEXT NOT NULL,
                 $COLUMN_LOCAL_PATH TEXT NOT NULL,
+                $COLUMN_SHA256 TEXT NOT NULL,
                 $COLUMN_COLLECTED_AT INTEGER NOT NULL
             )
             """.trimIndent(),
@@ -32,7 +33,11 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE $TABLE_STORIES ADD COLUMN $COLUMN_SHA256 TEXT NOT NULL DEFAULT ''")
+        }
+    }
 
     @Synchronized
     fun knownStoryKeys(): Set<String> {
@@ -71,6 +76,7 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
                     put(COLUMN_PUBLISHED_AT, story.publishedAt)
                     put(COLUMN_MEDIA_TYPE, story.mediaType)
                     put(COLUMN_LOCAL_PATH, story.localPath)
+                    put(COLUMN_SHA256, story.sha256)
                     put(COLUMN_COLLECTED_AT, now)
                 }
                 db.insertWithOnConflict(TABLE_STORIES, null, values, SQLiteDatabase.CONFLICT_IGNORE)
@@ -91,7 +97,7 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "insdrv_story_ledger.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE_STORIES = "stories"
         private const val COLUMN_KEY = "story_key"
         private const val COLUMN_MEDIA_ID = "media_id"
@@ -100,6 +106,7 @@ class StoryLedger(context: Context) : SQLiteOpenHelper(
         private const val COLUMN_PUBLISHED_AT = "published_at"
         private const val COLUMN_MEDIA_TYPE = "media_type"
         private const val COLUMN_LOCAL_PATH = "local_path"
+        private const val COLUMN_SHA256 = "sha256"
         private const val COLUMN_COLLECTED_AT = "collected_at"
     }
 }
