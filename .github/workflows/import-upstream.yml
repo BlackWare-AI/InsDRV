@@ -1,0 +1,98 @@
+name: Import upstream Android project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-upstream.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out InsDRV
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and import InstaLoaderApp Plus
+        shell: bash
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/ospavel/InstaLoaderAppPlus.git
+          git fetch --depth=1 upstream main
+          git checkout FETCH_HEAD -- .
+
+          find app/src -type d -name __pycache__ -prune -exec rm -rf {} +
+          rm -rf app/release
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path("app/build.gradle")
+          text = gradle.read_text()
+          text = text.replace(
+              'applicationId "com.alphacorp.instaloader"',
+              'applicationId "com.blackware.insdrv"',
+          )
+          text = text.replace("versionCode 5", "versionCode 1")
+          text = text.replace('versionName "2.0.3.Plus"', 'versionName "0.1.0"')
+          gradle.write_text(text)
+
+          strings = Path("app/src/main/res/values/strings.xml")
+          text = strings.read_text()
+          text, count = re.subn(
+              r'(<string name="app_name">).*?(</string>)',
+              r'\1InsDRV\2',
+              text,
+              count=1,
+              flags=re.S,
+          )
+          if count != 1:
+              raise SystemExit("Could not set application label")
+          strings.write_text(text)
+
+          settings = Path("settings.gradle")
+          text = settings.read_text()
+          text = re.sub(
+              r'rootProject\.name\s*=\s*"[^"]*"',
+              'rootProject.name = "InsDRV"',
+              text,
+          )
+          settings.write_text(text)
+
+          readme = Path("README.md")
+          text = readme.read_text()
+          text = text.replace("InstaLoaderApp Plus", "InsDRV")
+          text = text.replace("InstaLoaderApp/", "InsDRV/")
+          text = text.replace("InstaLoaderApp", "InsDRV")
+          text += """
+
+          ## InsDRV project direction
+
+          Derived from InstaLoaderApp Plus by ospavel. The GPL-3.0 license and upstream attribution are retained.
+
+          Planned additions:
+          - Selected-account story collection with conservative, best-effort background checks.
+          - Google Drive OAuth and account/date-based archive folders.
+          - Duplicate protection using source media IDs and SHA-256.
+          - Verified, resumable uploads before temporary local cleanup.
+          - Retry queue and operation history.
+
+          Never commit Google OAuth secrets, tokens, signing keys, or local keystore files.
+          """
+          readme.write_text(text)
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import InstaLoaderApp Plus baseline and configure InsDRV" || {
+            echo "No source changes to commit."
+            exit 0
+          }
+          git push origin HEAD:main
