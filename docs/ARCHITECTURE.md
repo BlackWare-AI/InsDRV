@@ -67,8 +67,9 @@ Use AndroidX WorkManager for deferrable periodic scans with network constraints 
 - [x] Record media IDs, owner IDs, timestamps, media type, and private staging path.
 - [x] Prevent duplicate collection using owner ID + media ID.
 - [x] Calculate and persist SHA-256 for staged media.
+- [x] Serialize manual and periodic scans with an in-process mutex.
+- [x] Add unit tests for story identity and chunked SHA-256 helper (CI validation pending).
 - [ ] Add per-account throttling, bounded retries, and result visibility.
-- [ ] Unit tests for story identity and duplicate ledger.
 
 ### M3 — Google Drive
 - [ ] Google authorization flow and encrypted token store.
