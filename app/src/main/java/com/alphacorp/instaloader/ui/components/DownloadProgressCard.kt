@@ -33,6 +33,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.alphacorp.instaloader.R
 import com.alphacorp.instaloader.data.model.DownloadProgress
 
 @Composable
@@ -66,7 +68,7 @@ private fun DownloadProgressIndicator(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = title.ifBlank { "Downloading" },
+                text = title.ifBlank { stringResource(R.string.download_status_downloading) },
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -75,7 +77,7 @@ private fun DownloadProgressIndicator(
             )
             if (fraction != null) {
                 Text(
-                    text = "${(fraction * 100).toInt()}% total",
+                    text = stringResource(R.string.progress_total_percent, (fraction * 100).toInt()),
                     modifier = Modifier.padding(start = 12.dp),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -111,9 +113,9 @@ private fun DownloadProgressIndicator(
             val fileFraction = progress.transferProgressFraction
             Text(
                 text = if (totalBytes != null && fileFraction != null) {
-                    "File ${(fileFraction * 100).toInt()}% · ${formatByteCount(transferred)} / ${formatByteCount(totalBytes)}"
+                    stringResource(R.string.progress_file_percent, (fileFraction * 100).toInt(), formatByteCount(transferred), formatByteCount(totalBytes))
                 } else {
-                    "${formatByteCount(transferred)} downloaded"
+                    stringResource(R.string.progress_file_downloaded, formatByteCount(transferred))
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -153,9 +155,9 @@ private fun DownloadResultLine(
     }
     val statusText = progress.message.ifBlank {
         when (progress.phase) {
-            "finished" -> "Download finished"
-            "cancelled" -> "Download cancelled"
-            else -> "Download failed"
+            "finished" -> stringResource(R.string.download_status_finished)
+            "cancelled" -> stringResource(R.string.download_status_cancelled)
+            else -> stringResource(R.string.download_status_failed)
         }
     }
 
@@ -192,12 +194,12 @@ private fun DownloadResultLine(
         if (isError && progress.errorDetails.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { showErrorDetails = !showErrorDetails }) {
-                    Text(if (showErrorDetails) "Hide details" else "Show details")
+                    Text(if (showErrorDetails) stringResource(R.string.hide_details) else stringResource(R.string.show_details))
                 }
                 TextButton(onClick = {
                     clipboardManager.setText(AnnotatedString(progress.errorDetails))
                 }) {
-                    Text("Copy details")
+                    Text(stringResource(R.string.copy_details))
                 }
             }
             if (showErrorDetails) {
