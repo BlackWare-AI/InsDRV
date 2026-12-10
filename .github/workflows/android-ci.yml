@@ -20,7 +20,17 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Build and run unit tests
+      - name: Set up Python for Instaloader unit tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Python unit tests
+        run: |
+          python -m pip install --disable-pip-version-check instaloader==4.15.4
+          PYTHONPATH=app/src/main/python python -m unittest discover -s app/src/test/python -v
+
+      - name: Build and run Android unit tests
         run: sh docker/build-apk.sh testDebugUnitTest assembleDebug
 
       - name: Upload debug APK
