@@ -69,7 +69,7 @@ class BrowserSessionTest(unittest.TestCase):
         with patch.object(loader, "test_login", return_value=None):
             with patch.object(session.instaloader, "Instaloader", return_value=loader):
                 with self.assertRaises(LoginException) as raised:
-                    session.verify_browser_session(f"sessionid={secret}", "WebView UA")
+                    session.verify_browser_session(f"sessionid={secret}; csrftoken=csrf-secret", "WebView UA")
 
         self.assertNotIn(secret, str(raised.exception))
 
@@ -92,7 +92,7 @@ class BrowserSessionTest(unittest.TestCase):
         with patch.object(loader, "test_login", side_effect=ConnectionException("private detail")):
             with patch.object(session.instaloader, "Instaloader", return_value=loader):
                 with self.assertRaises(LoginException) as raised:
-                    session.verify_browser_session("sessionid=secret", "WebView UA")
+                    session.verify_browser_session("sessionid=secret; csrftoken=csrf", "WebView UA")
 
         self.assertEqual(
             str(raised.exception),
