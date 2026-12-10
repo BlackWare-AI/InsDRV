@@ -41,7 +41,9 @@ class ProfileFetchRateLimitTest(unittest.TestCase):
         with self.assertRaises(InstagramRateLimitError) as error:
             _fetch_via_web_profile_info(loader, "example")
         self.assertIn("HTTP 429", str(error.exception))
-        self.assertIn("90", str(error.exception))
+        self.assertIn("seconds", str(error.exception))
+        self.assertEqual(profile_fetch._retry_after_seconds("90"), 90)
+        self.assertGreater(profile_fetch._rate_limited_until, 0)
 
     def test_rate_limit_cooldown_stops_followup_profile_requests(self):
         loader = SimpleNamespace(
