@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 import time
 from datetime import datetime, timezone
@@ -82,7 +83,7 @@ def _activate_rate_limit(retry_after: Optional[int] = None) -> int:
             _RATE_LIMIT_MAX_BACKOFF_SECONDS,
         )
     _rate_limited_until = max(_rate_limited_until, time.monotonic() + duration)
-    return max(1, int(_rate_limited_until - time.monotonic()))
+    return max(1, math.ceil(_rate_limited_until - time.monotonic()))
 
 
 def reset_rate_limit_backoff() -> None:
@@ -101,7 +102,7 @@ def _rate_limit_message(wait_seconds: Optional[int] = None) -> str:
 
 
 def _ensure_rate_limit_cleared() -> None:
-    remaining = int(_rate_limited_until - time.monotonic())
+    remaining = math.ceil(_rate_limited_until - time.monotonic())
     if remaining > 0:
         raise InstagramRateLimitError(_rate_limit_message(remaining))
 
