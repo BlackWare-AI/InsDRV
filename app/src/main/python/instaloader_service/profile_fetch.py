@@ -51,6 +51,16 @@ def _retry_after_from_error(error: BaseException) -> Optional[int]:
     return _retry_after_seconds(headers.get("Retry-After") if headers else None)
 
 
+def activate_rate_limit(error: BaseException) -> Optional[str]:
+    """Stop further Instagram requests when any story/profile endpoint returns HTTP 429."""
+    if isinstance(error, InstagramRateLimitError):
+        return str(error)
+    if not is_rate_limit_error(error):
+        return None
+    wait_seconds = _activate_rate_limit(_retry_after_from_error(error))
+    return _rate_limit_message(wait_seconds)
+
+
 def _activate_rate_limit(retry_after: Optional[int] = None) -> int:
     global _rate_limited_until
     duration = retry_after or _RATE_LIMIT_COOLDOWN_SECONDS
