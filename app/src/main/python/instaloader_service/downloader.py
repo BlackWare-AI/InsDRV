@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -453,6 +454,10 @@ def collect_stories(
                 saved_path = next((path for path in candidates if os.path.isfile(path)), None)
                 if saved_path is None:
                     continue
+                digest = hashlib.sha256()
+                with open(saved_path, "rb") as media_file:
+                    for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
+                        digest.update(chunk)
                 items.append({
                     "media_id": media_id,
                     "username": username,
@@ -460,6 +465,7 @@ def collect_stories(
                     "published_at": int(date_local.timestamp()),
                     "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
                     "local_path": os.path.abspath(saved_path),
+                    "sha256": digest.hexdigest(),
                 })
                 known_story_keys.add(story_key)
             except Exception as exc:
