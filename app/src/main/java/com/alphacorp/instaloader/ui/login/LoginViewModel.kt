@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.alphacorp.instaloader.data.repository.DownloadRepository
 import com.alphacorp.instaloader.data.repository.SessionRepository
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,9 @@ class LoginViewModel(
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
+    private val isTurkish: Boolean
+        get() = Locale.getDefault().language == "tr"
+
     init {
         viewModelScope.launch {
             runCatching {
@@ -40,7 +44,10 @@ class LoginViewModel(
             }.onFailure {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "The saved Instagram session could not be read. Sign in again.",
+                    errorMessage = localized(
+                        "Kaydedilen Instagram oturumu okunamadı. Yeniden giriş yapın.",
+                        "The saved Instagram session could not be read. Sign in again.",
+                    ),
                 )
             }
         }
@@ -63,7 +70,10 @@ class LoginViewModel(
                         username = session.username,
                         isLoggedIn = true,
                         isLoading = false,
-                        successMessage = "Logged in as ${session.username}",
+                        successMessage = localized(
+                            "${session.username} hesabıyla giriş yapıldı.",
+                            "Logged in as ${session.username}",
+                        ),
                     )
                 }
             }.onFailure { error ->
@@ -103,14 +113,47 @@ class LoginViewModel(
             message.contains("connection", ignoreCase = true) ||
                 message.contains("network", ignoreCase = true) ||
                 message.contains("timeout", ignoreCase = true) ->
-                "Instagram could not be reached. Check your connection and try again."
+                localized(
+                    "Instagram'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+                    "Instagram could not be reached. Check your connection and try again.",
+                )
+
+            message.contains("temporarily limiting", ignoreCase = true) ->
+                localized(
+                    "Instagram istekleri geçici olarak sınırlandırıyor. Bir süre sonra tekrar deneyin.",
+                    message,
+                )
+
+            message.contains("rejected the session", ignoreCase = true) ->
+                localized(
+                    "Instagram oturumu reddetti. Instagram sayfasındaki güvenlik kontrollerini tamamlayıp tekrar deneyin.",
+                    message,
+                )
+
+            message.contains("incomplete", ignoreCase = true) ->
+                localized(
+                    "Instagram oturum çerezleri eksik. Giriş sayfasını yenileyip tekrar deneyin.",
+                    message,
+                )
+
+            message.contains("could not be imported", ignoreCase = true) ->
+                localized(
+                    "Instagram girişi doğrulandı ancak oturum kaydedilemedi. Yeniden giriş yapın.",
+                    message,
+                )
 
             message.startsWith("Instagram", ignoreCase = true) ||
                 message.startsWith("The Instagram", ignoreCase = true) -> message
 
-            else -> "Instagram could not confirm this login. Finish signing in and try again."
+            else -> localized(
+                "Instagram girişi doğrulanamadı. Girişi tamamlayıp tekrar deneyin.",
+                "Instagram could not confirm this login. Finish signing in and try again.",
+            )
         }
     }
+
+    private fun localized(turkish: String, english: String): String =
+        if (isTurkish) turkish else english
 
     class Factory(
         private val sessionRepository: SessionRepository,
