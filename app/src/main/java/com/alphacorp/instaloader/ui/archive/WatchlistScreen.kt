@@ -136,7 +136,7 @@ fun WatchlistScreen(
                                 error = null
                                 StoryScanScheduler.refresh(context)
                             }
-                            .onFailure { error = it.message ?: "Could not add account." }
+                            .onFailure { error = it.message ?: context.getString(R.string.watchlist_add_error) }
                     },
                     enabled = username.isNotBlank(),
                 ) {
