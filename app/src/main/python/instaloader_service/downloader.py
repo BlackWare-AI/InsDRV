@@ -382,6 +382,23 @@ def extract_shortcode(url_or_code: str) -> str:
     return value
 
 
+
+def story_identity(owner_id: Any, media_id: Any) -> str:
+    owner = str(owner_id).strip()
+    media = str(media_id).strip()
+    if not owner or not media:
+        raise ValueError("Story identity requires both owner ID and media ID.")
+    return f"{owner}:{media}"
+
+
+def sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as media_file:
+        for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def collect_stories(
     usernames_json: str,
     known_media_ids_json: str,
@@ -436,7 +453,7 @@ def collect_stories(
         for item in story.get_items():
             _check_cancelled(None)
             media_id = str(item.mediaid)
-            story_key = f"{item.owner_id}:{media_id}"
+            story_key = story_identity(item.owner_id, media_id)
             if story_key in known_story_keys:
                 continue
 
@@ -454,10 +471,7 @@ def collect_stories(
                 saved_path = next((path for path in candidates if os.path.isfile(path)), None)
                 if saved_path is None:
                     continue
-                digest = hashlib.sha256()
-                with open(saved_path, "rb") as media_file:
-                    for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
-                        digest.update(chunk)
+                file_hash = sha256_file(saved_path)
                 items.append({
                     "media_id": media_id,
                     "username": username,
@@ -465,7 +479,7 @@ def collect_stories(
                     "published_at": int(date_local.timestamp()),
                     "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
                     "local_path": os.path.abspath(saved_path),
-                    "sha256": digest.hexdigest(),
+                    "sha256": file_hash,
                 })
                 known_story_keys.add(story_key)
             except Exception as exc:
