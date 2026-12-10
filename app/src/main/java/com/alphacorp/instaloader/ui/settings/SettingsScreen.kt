@@ -3,23 +3,30 @@ package com.alphacorp.instaloader.ui.settings
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,6 +38,7 @@ import com.alphacorp.instaloader.ui.components.DownloadLocationSection
 import com.alphacorp.instaloader.ui.components.OptionSwitch
 import com.alphacorp.instaloader.ui.components.OptionTextField
 import com.alphacorp.instaloader.ui.components.SettingsSectionTitle
+import com.alphacorp.instaloader.util.AppLanguage
 import com.alphacorp.instaloader.util.StorageAccess
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,6 +50,8 @@ fun SettingsScreen(
     val options by viewModel.options.collectAsStateWithLifecycle()
     val downloadLocation by viewModel.downloadLocation.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var selectedLanguage by remember { mutableStateOf(AppLanguage.current(context)) }
+    var languageMenuExpanded by remember { mutableStateOf(false) }
     val folderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
@@ -82,78 +92,125 @@ fun SettingsScreen(
                 .padding(padding)
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            SettingsSectionTitle(stringResource(R.string.section_language))
+            Text(
+                text = stringResource(R.string.language_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column {
+                OutlinedButton(
+                    onClick = { languageMenuExpanded = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (selectedLanguage == AppLanguage.TURKISH) {
+                            stringResource(R.string.language_turkish)
+                        } else {
+                            stringResource(R.string.language_english)
+                        },
+                    )
+                }
+                DropdownMenu(
+                    expanded = languageMenuExpanded,
+                    onDismissRequest = { languageMenuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.language_turkish)) },
+                        onClick = {
+                            languageMenuExpanded = false
+                            if (selectedLanguage != AppLanguage.TURKISH) {
+                                AppLanguage.set(context, AppLanguage.TURKISH)
+                                AppLanguage.recreateActivity(context)
+                            }
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.language_english)) },
+                        onClick = {
+                            languageMenuExpanded = false
+                            if (selectedLanguage != AppLanguage.ENGLISH) {
+                                AppLanguage.set(context, AppLanguage.ENGLISH)
+                                AppLanguage.recreateActivity(context)
+                            }
+                        },
+                    )
+                }
+            }
+
             SettingsSectionTitle(stringResource(R.string.section_media))
-            OptionSwitch("Photos", "Download pictures", options.downloadPictures, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.media_photos), stringResource(R.string.media_photos_hint), options.downloadPictures, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(downloadPictures = enabled) }
             })
-            OptionSwitch("Videos", "Download videos", options.downloadVideos, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.media_videos), stringResource(R.string.media_videos_hint), options.downloadVideos, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(downloadVideos = enabled) }
             })
-            OptionSwitch("Video thumbnails", "Save video preview images", options.downloadVideoThumbnails, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.media_thumbnails), stringResource(R.string.media_thumbnails_hint), options.downloadVideoThumbnails, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(downloadVideoThumbnails = enabled) }
             })
-            OptionTextField("Slide range", "Only download selected sidecar slides (e.g. 1-3)", options.slide, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.slide_range), stringResource(R.string.slide_range_hint), options.slide, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(slide = value) }
             })
 
             SettingsSectionTitle(stringResource(R.string.section_metadata))
-            OptionSwitch("JSON metadata", "Save .json.xz metadata files", options.saveMetadata, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.metadata_json), stringResource(R.string.metadata_json_hint), options.saveMetadata, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(saveMetadata = enabled) }
             })
-            OptionSwitch("Compress JSON", "Store metadata as compressed JSON", options.compressJson, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.metadata_compress), stringResource(R.string.metadata_compress_hint), options.compressJson, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(compressJson = enabled) }
             })
-            OptionSwitch("Captions", "Save caption text files", options.saveCaptions, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.metadata_captions), stringResource(R.string.metadata_captions_hint), options.saveCaptions, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(saveCaptions = enabled) }
             })
-            OptionTextField("Caption pattern", "Template for caption files", options.postMetadataTxtPattern, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.caption_pattern), stringResource(R.string.caption_pattern_hint), options.postMetadataTxtPattern, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(postMetadataTxtPattern = value) }
             })
-            OptionTextField("Story metadata pattern", "Template for story text files", options.storyitemMetadataTxtPattern, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.story_metadata_pattern), stringResource(R.string.story_metadata_pattern_hint), options.storyitemMetadataTxtPattern, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(storyitemMetadataTxtPattern = value) }
             })
-            OptionSwitch("Geotags", "Download location metadata", options.downloadGeotags, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.metadata_geotags), stringResource(R.string.metadata_geotags_hint), options.downloadGeotags, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(downloadGeotags = enabled) }
             })
-            OptionSwitch("Comments", "Download comments (requires login)", options.downloadComments, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.metadata_comments), stringResource(R.string.metadata_comments_hint), options.downloadComments, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(downloadComments = enabled) }
             })
 
             SettingsSectionTitle(stringResource(R.string.section_profile_content))
-            OptionSwitch("Profile picture", "Download profile picture", options.profilePic, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_picture), stringResource(R.string.profile_picture_hint), options.profilePic, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(profilePic = enabled) }
             })
-            OptionSwitch("Posts", "Download regular posts", options.posts, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_posts), stringResource(R.string.profile_posts_hint), options.posts, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(posts = enabled) }
             })
-            OptionSwitch("Stories", "Download stories (requires login)", options.stories, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_stories), stringResource(R.string.profile_stories_hint), options.stories, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(stories = enabled) }
             })
-            OptionSwitch("Highlights", "Download highlights (requires login)", options.highlights, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_highlights), stringResource(R.string.profile_highlights_hint), options.highlights, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(highlights = enabled) }
             })
-            OptionSwitch("Reels", "Download reels tab videos", options.reels, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_reels), stringResource(R.string.profile_reels_hint), options.reels, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(reels = enabled) }
             })
-            OptionSwitch("IGTV", "Download long-form IGTV videos", options.igtv, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_igtv), stringResource(R.string.profile_igtv_hint), options.igtv, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(igtv = enabled) }
             })
-            OptionSwitch("Tagged posts", "Download posts where profile is tagged", options.tagged, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.profile_tagged), stringResource(R.string.profile_tagged_hint), options.tagged, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(tagged = enabled) }
             })
 
             SettingsSectionTitle(stringResource(R.string.section_filters))
-            OptionSwitch("Fast update", "Stop at first already-downloaded item", options.fastUpdate, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.filter_fast_update), stringResource(R.string.filter_fast_update_hint), options.fastUpdate, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(fastUpdate = enabled) }
             })
-            OptionTextField("Max count", "Maximum number of posts to download", options.maxCount?.toString().orEmpty(), onValueChange = { value ->
+            OptionTextField(stringResource(R.string.filter_max_count), stringResource(R.string.filter_max_count_hint), options.maxCount?.toString().orEmpty(), onValueChange = { value ->
                 viewModel.updateOptions { it.copy(maxCount = value.toIntOrNull()) }
             })
-            OptionTextField("Post filter", "e.g. not is_video or likes > 100", options.postFilter, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.filter_post), stringResource(R.string.filter_post_hint), options.postFilter, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(postFilter = value) }
             })
-            OptionTextField("Story filter", "e.g. not is_video", options.storyitemFilter, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.filter_story), stringResource(R.string.filter_story_hint), options.storyitemFilter, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(storyitemFilter = value) }
             })
 
@@ -167,42 +224,42 @@ fun SettingsScreen(
             )
 
             SettingsSectionTitle(stringResource(R.string.section_paths))
-            OptionTextField("Directory pattern", "Folder naming template", options.dirnamePattern, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.path_directory), stringResource(R.string.path_directory_hint), options.dirnamePattern, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(dirnamePattern = value) }
             })
-            OptionTextField("Filename pattern", "File naming template", options.filenamePattern, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.path_filename), stringResource(R.string.path_filename_hint), options.filenamePattern, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(filenamePattern = value) }
             })
-            OptionTextField("Title pattern", "Title image naming template", options.titlePattern, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.path_title), stringResource(R.string.path_title_hint), options.titlePattern, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(titlePattern = value) }
             })
-            OptionSwitch("Sanitize paths", "Use cross-platform safe names", options.sanitizePaths, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.path_sanitize), stringResource(R.string.path_sanitize_hint), options.sanitizePaths, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(sanitizePaths = enabled) }
             })
 
             SettingsSectionTitle(stringResource(R.string.section_network))
-            OptionSwitch("Quiet mode", "Suppress console output", options.quiet, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.network_quiet), stringResource(R.string.network_quiet_hint), options.quiet, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(quiet = enabled) }
             })
-            OptionTextField("User agent", "Custom HTTP user agent", options.userAgent, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.network_user_agent), stringResource(R.string.network_user_agent_hint), options.userAgent, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(userAgent = value) }
             })
-            OptionTextField("Max connection attempts", "Retry count for failed requests", options.maxConnectionAttempts.toString(), onValueChange = { value ->
+            OptionTextField(stringResource(R.string.network_retries), stringResource(R.string.network_retries_hint), options.maxConnectionAttempts.toString(), onValueChange = { value ->
                 viewModel.updateOptions { it.copy(maxConnectionAttempts = value.toIntOrNull() ?: 3) }
             })
-            OptionTextField("Request timeout", "Per-request timeout in seconds", options.requestTimeout.toInt().toString(), onValueChange = { value ->
+            OptionTextField(stringResource(R.string.network_timeout), stringResource(R.string.network_timeout_hint), options.requestTimeout.toInt().toString(), onValueChange = { value ->
                 viewModel.updateOptions { it.copy(requestTimeout = value.toDoubleOrNull() ?: 300.0) }
             })
-            OptionSwitch("iPhone support", "Use iPhone-quality media URLs", options.iphoneSupport, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.network_iphone), stringResource(R.string.network_iphone_hint), options.iphoneSupport, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(iphoneSupport = enabled) }
             })
-            OptionSwitch("Resume downloads", "Use JSON resume checkpoints", options.enableResume, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.network_resume), stringResource(R.string.network_resume_hint), options.enableResume, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(enableResume = enabled) }
             })
-            OptionTextField("Resume prefix", "Prefix for resume checkpoint files", options.resumePrefix, onValueChange = { value ->
+            OptionTextField(stringResource(R.string.network_resume_prefix), stringResource(R.string.network_resume_prefix_hint), options.resumePrefix, onValueChange = { value ->
                 viewModel.updateOptions { it.copy(resumePrefix = value) }
             })
-            OptionSwitch("Check resume expiry", "Reject expired resume files", options.checkResumeBbd, onCheckedChange = { enabled ->
+            OptionSwitch(stringResource(R.string.network_resume_expiry), stringResource(R.string.network_resume_expiry_hint), options.checkResumeBbd, onCheckedChange = { enabled ->
                 viewModel.updateOptions { it.copy(checkResumeBbd = enabled) }
             })
 
