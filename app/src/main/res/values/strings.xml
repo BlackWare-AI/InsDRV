@@ -155,4 +155,27 @@
     <string name="hide_details">Hide details</string>
     <string name="show_details">Show details</string>
     <string name="copy_details">Copy details</string>
+    <string name="home_dashboard_title">Story archive</string>
+    <string name="home_dashboard_description">Manage selected accounts here. Follow checks, downloads, and errors in Activity History.</string>
+    <string name="activity_title">Activity history</string>
+    <string name="activity_refresh">Refresh</string>
+    <string name="activity_empty">There are no activity records yet.</string>
+    <string name="activity_story_count">Stories recorded</string>
+    <string name="activity_story_scan">Story scan</string>
+    <string name="activity_download">Download</string>
+    <string name="activity_accounts">Account list</string>
+    <string name="activity_started">Started</string>
+    <string name="activity_completed">Completed</string>
+    <string name="activity_partial">Partially completed</string>
+    <string name="activity_failed">Failed</string>
+    <string name="activity_skipped">Skipped</string>
+    <string name="activity_no_enabled_accounts">There are no enabled accounts to check.</string>
+    <string name="activity_login_required">Instagram session not found. Sign in again from the Login screen.</string>
+    <string name="activity_accounts_count">%1$d accounts will be checked.</string>
+    <string name="activity_scan_summary">Scanned %1$d accounts. %2$d new stories saved. %3$d errors. Total records: %4$d.</string>
+    <string name="activity_download_completed_detail">Download completed.</string>
+    <string name="activity_account_added">Account added</string>
+    <string name="activity_account_enabled">Account enabled</string>
+    <string name="activity_account_disabled">Account disabled</string>
+    <string name="activity_account_removed">Account removed</string>
 </resources>

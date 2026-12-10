@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.alphacorp.instaloader.MainActivity
 import com.alphacorp.instaloader.R
+import com.alphacorp.instaloader.data.local.OperationLogStore
 import com.alphacorp.instaloader.data.model.DownloadProgress
 import com.alphacorp.instaloader.data.model.toDownloadError
 import com.alphacorp.instaloader.data.repository.DownloadRepository
@@ -29,7 +30,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class DownloadForegroundService : Service() {
-
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var downloadRepository: DownloadRepository
     private var downloadJob: Job? = null
@@ -48,7 +48,6 @@ class DownloadForegroundService : Service() {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
-
             ACTION_START -> {
                 promoteToForeground("Preparing download")
                 val input = intent.getStringExtra(EXTRA_INPUT).orEmpty()
@@ -67,32 +66,30 @@ class DownloadForegroundService : Service() {
     private fun startDownload(input: String) {
         downloadJob?.cancel()
         downloadRepository.sessionDirectory()
-
+        OperationLogStore.record(this, getString(R.string.activity_download),
+            getString(R.string.activity_started), input)
         downloadJob = serviceScope.launch {
             val progressJob = launch {
                 downloadRepository.progress.collect { progress ->
-                    val title = progress.message.ifBlank {
-                        progress.phase.replaceFirstChar { it.uppercase() }
-                    }
+                    val title = progress.message.ifBlank { progress.phase.replaceFirstChar { it.uppercase() } }
                     updateNotification(title, progress.completed, progress.total, progress.progressFraction)
                 }
             }
-
             runCatching {
                 val options = downloadRepository.options.first()
                 downloadRepository.startDownload(input, options)
             }.onSuccess {
-                StorageAccess.scanDirectory(
-                    this@DownloadForegroundService,
-                    downloadRepository.downloadBaseDir(),
-                )
+                StorageAccess.scanDirectory(this@DownloadForegroundService, downloadRepository.downloadBaseDir())
+                OperationLogStore.record(this@DownloadForegroundService, getString(R.string.activity_download),
+                    getString(R.string.activity_completed), getString(R.string.activity_download_completed_detail))
             }.onFailure { error ->
                 Log.e(TAG, "Download failed", error)
                 val message = error.toDownloadError().userMessage
+                OperationLogStore.record(this@DownloadForegroundService, getString(R.string.activity_download),
+                    getString(R.string.activity_failed), message)
                 reportError(message, error.stackTraceToString())
                 updateNotification(message, 0, null, null)
             }
-
             progressJob.cancel()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -100,9 +97,7 @@ class DownloadForegroundService : Service() {
     }
 
     private fun reportError(message: String, details: String = "") {
-        downloadRepository.updateProgress(
-            DownloadProgress(phase = "error", message = message, errorDetails = details),
-        )
+        downloadRepository.updateProgress(DownloadProgress(phase = "error", message = message, errorDetails = details))
     }
 
     override fun onDestroy() {
@@ -115,48 +110,23 @@ class DownloadForegroundService : Service() {
     private fun promoteToForeground(content: String) {
         val notification = buildNotification(content, 0, null)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceCompat.startForeground(
-                this,
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else startForeground(NOTIFICATION_ID, notification)
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return
-        }
-        val manager = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.download_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, getString(R.string.download_channel_name), NotificationManager.IMPORTANCE_LOW),
         )
-        manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(
-        content: String,
-        completed: Int,
-        fraction: Float?,
-    ): Notification {
-        val openIntent = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val cancelIntent = PendingIntent.getService(
-            this,
-            1,
+    private fun buildNotification(content: String, completed: Int, fraction: Float?): Notification {
+        val openIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val cancelIntent = PendingIntent.getService(this, 1,
             Intent(this, DownloadForegroundService::class.java).setAction(ACTION_CANCEL),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_download)
             .setContentTitle(getString(R.string.app_name))
@@ -164,29 +134,15 @@ class DownloadForegroundService : Service() {
             .setContentIntent(openIntent)
             .setOngoing(true)
             .addAction(0, getString(R.string.cancel_download), cancelIntent)
-
-        if (fraction != null) {
-            builder.setProgress(100, (fraction * 100).toInt(), false)
-        } else {
-            builder.setProgress(0, 0, true)
-        }
-
-        if (completed > 0) {
-            builder.setSubText(getString(R.string.notification_completed, completed))
-        }
-
+        if (fraction != null) builder.setProgress(100, (fraction * 100).toInt(), false)
+        else builder.setProgress(0, 0, true)
+        if (completed > 0) builder.setSubText(getString(R.string.notification_completed, completed))
         return builder.build()
     }
 
-    private fun updateNotification(
-        content: String,
-        completed: Int,
-        total: Int?,
-        fraction: Float?,
-    ) {
-        val manager = getSystemService(NotificationManager::class.java)
+    private fun updateNotification(content: String, completed: Int, total: Int?, fraction: Float?) {
         val text = if (total != null) "$content ($completed/$total)" else content
-        manager.notify(NOTIFICATION_ID, buildNotification(text, completed, fraction))
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(text, completed, fraction))
     }
 
     companion object {
@@ -206,9 +162,7 @@ class DownloadForegroundService : Service() {
         }
 
         fun cancel(context: Context) {
-            val intent = Intent(context, DownloadForegroundService::class.java).apply {
-                action = ACTION_CANCEL
-            }
+            val intent = Intent(context, DownloadForegroundService::class.java).apply { action = ACTION_CANCEL }
             context.startService(intent)
         }
     }

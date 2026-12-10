@@ -6,14 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val AmoledColors = darkColorScheme(
-    primary = BrandMagenta,
-    onPrimary = Color.White,
-    primaryContainer = BrandMagentaDark,
-    onPrimaryContainer = BrandMagentaLight,
-    secondary = InstaOrange,
-    onSecondary = Color(0xFF24120A),
-    tertiary = InstaPurple,
-    onTertiary = Color.White,
+    primary = Color.White,
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF202020),
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFFBDBDBD),
+    onSecondary = Color.Black,
+    tertiary = Color(0xFF8A8A8A),
+    onTertiary = Color.Black,
     background = Color.Black,
     onBackground = Color.White,
     surface = Color.Black,
@@ -37,9 +37,5 @@ fun InstaLoaderTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = AmoledColors,
-        typography = Typography,
-        content = content,
-    )
+    MaterialTheme(colorScheme = AmoledColors, typography = Typography, content = content)
 }

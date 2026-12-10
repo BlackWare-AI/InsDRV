@@ -1,77 +1,89 @@
 package com.alphacorp.instaloader.service
 
-import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
+import com.alphacorp.instaloader.R
+import com.alphacorp.instaloader.data.local.OperationLogStore
 import com.alphacorp.instaloader.data.local.StoryLedger
 import com.alphacorp.instaloader.data.local.WatchlistStore
 import com.alphacorp.instaloader.data.python.PythonBridge
 import com.alphacorp.instaloader.di.AppModule
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class StoryScanWorker(
-    appContext: Context,
+    appContext: android.content.Context,
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result = StoryScanGuard.mutex.withLock {
         withContext(Dispatchers.IO) {
-        val accounts = WatchlistStore(applicationContext)
-            .getAll()
-            .filter { it.enabled }
-            .map { it.username }
+            val context = applicationContext
+            val accounts = WatchlistStore(context).getAll().filter { it.enabled }.map { it.username }
+            if (accounts.isEmpty()) {
+                OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
+                    context.getString(R.string.activity_skipped), context.getString(R.string.activity_no_enabled_accounts))
+                return@withContext Result.success(Data.Builder().putInt("collected_count", 0).build())
+            }
+            OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
+                context.getString(R.string.activity_started),
+                context.getString(R.string.activity_accounts_count, accounts.size))
 
-        if (accounts.isEmpty()) {
-            return@withContext Result.success(
-                Data.Builder().putInt("collected_count", 0).build(),
-            )
-        }
+            val downloadRepository = AppModule.downloadRepository(context)
+            val sessionRepository = AppModule.sessionRepository(context)
+            val session = sessionRepository.currentSession(downloadRepository.sessionDirectory().absolutePath)
+            if (session == null) {
+                val message = context.getString(R.string.activity_login_required)
+                OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
+                    context.getString(R.string.activity_failed), message)
+                return@withContext Result.failure(Data.Builder().putString("error", message).build())
+            }
 
-        val downloadRepository = AppModule.downloadRepository(applicationContext)
-        val sessionRepository = AppModule.sessionRepository(applicationContext)
-        val sessionDirectory = downloadRepository.sessionDirectory().absolutePath
-        val session = sessionRepository.currentSession(sessionDirectory)
-            ?: return@withContext Result.failure(
-                Data.Builder()
-                    .putString("error", "Instagram login is required. Open Login and verify your session.")
-                    .build(),
-            )
-
-        val ledger = StoryLedger(applicationContext)
-        val stagingDirectory = File(applicationContext.cacheDir, "story-staging")
-        val bridge = PythonBridge()
-
-        try {
-            val collected = bridge.collectStories(
-                usernames = accounts,
-                knownMediaIds = ledger.knownStoryKeys(),
-                baseDirectory = stagingDirectory.absolutePath,
-                session = session,
-            )
-            ledger.save(collected.stories)
-            Result.success(
-                Data.Builder()
-                    .putInt("collected_count", collected.stories.size)
-                    .putInt("ledger_count", ledger.count())
-                    .putStringArray("account_errors", collected.errors.toTypedArray())
-                    .build(),
-            )
-        } catch (error: Exception) {
-            if (runAttemptCount < 3) {
-                Result.retry()
-            } else {
-                Result.failure(
+            val ledger = StoryLedger(context)
+            try {
+                val collected = PythonBridge().collectStories(
+                    usernames = accounts,
+                    knownMediaIds = ledger.knownStoryKeys(),
+                    baseDirectory = File(context.cacheDir, "story-staging").absolutePath,
+                    session = session,
+                )
+                ledger.save(collected.stories)
+                collected.errors.forEach { error ->
+                    OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
+                        context.getString(R.string.activity_partial), error)
+                }
+                val details = context.getString(
+                    R.string.activity_scan_summary,
+                    accounts.size, collected.stories.size, collected.errors.size, ledger.count(),
+                )
+                OperationLogStore.record(
+                    context,
+                    context.getString(R.string.activity_story_scan),
+                    if (collected.errors.isEmpty()) context.getString(R.string.activity_completed)
+                    else context.getString(R.string.activity_partial),
+                    details,
+                )
+                Result.success(
                     Data.Builder()
-                        .putString("error", error.message ?: "Story collection failed.")
+                        .putInt("collected_count", collected.stories.size)
+                        .putInt("ledger_count", ledger.count())
+                        .putStringArray("account_errors", collected.errors.toTypedArray())
                         .build(),
                 )
+            } catch (error: Exception) {
+                val detail = error.message ?: error.javaClass.simpleName
+                val limited = detail.contains("429") ||
+                    detail.contains("Too Many Requests", true) ||
+                    detail.contains("rate limit", true)
+                OperationLogStore.record(context, context.getString(R.string.activity_story_scan),
+                    context.getString(R.string.activity_failed), detail)
+                if (!limited && runAttemptCount < 3) Result.retry()
+                else Result.failure(Data.Builder().putString("error", detail).build())
             }
-        }
         }
     }
 }

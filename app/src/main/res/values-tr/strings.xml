@@ -155,4 +155,27 @@
     <string name="hide_details">Ayrıntıları gizle</string>
     <string name="show_details">Ayrıntıları göster</string>
     <string name="copy_details">Ayrıntıları kopyala</string>
+    <string name="home_dashboard_title">Hikâye arşivi</string>
+    <string name="home_dashboard_description">Seçtiğiniz hesapların hikâyelerini buradan yönetin. Kontrol, indirme ve hata kayıtlarını İşlem Geçmişi bölümünden takip edin.</string>
+    <string name="activity_title">İşlem geçmişi</string>
+    <string name="activity_refresh">Yenile</string>
+    <string name="activity_empty">Henüz işlem kaydı yok.</string>
+    <string name="activity_story_count">Kaydedilen hikâye sayısı</string>
+    <string name="activity_story_scan">Hikâye kontrolü</string>
+    <string name="activity_download">İndirme</string>
+    <string name="activity_accounts">Hesap listesi</string>
+    <string name="activity_started">Başladı</string>
+    <string name="activity_completed">Tamamlandı</string>
+    <string name="activity_partial">Kısmen tamamlandı</string>
+    <string name="activity_failed">Başarısız</string>
+    <string name="activity_skipped">Atlandı</string>
+    <string name="activity_no_enabled_accounts">Kontrol için etkin hesap yok.</string>
+    <string name="activity_login_required">Instagram oturumu bulunamadı. Giriş sayfasından tekrar oturum açın.</string>
+    <string name="activity_accounts_count">%1$d hesap kontrol edilecek.</string>
+    <string name="activity_scan_summary">%1$d hesap tarandı. %2$d yeni hikâye kaydedildi. %3$d hata. Toplam kayıt: %4$d.</string>
+    <string name="activity_download_completed_detail">İndirme işlemi tamamlandı.</string>
+    <string name="activity_account_added">Hesap eklendi</string>
+    <string name="activity_account_enabled">Hesap etkinleştirildi</string>
+    <string name="activity_account_disabled">Hesap devre dışı bırakıldı</string>
+    <string name="activity_account_removed">Hesap kaldırıldı</string>
 </resources>

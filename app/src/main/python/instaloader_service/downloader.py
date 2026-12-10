@@ -13,7 +13,12 @@ import instaloader
 from instaloader import Hashtag, Post
 
 from instaloader_service.options import build_instaloader, profile_download_kwargs
-from instaloader_service.profile_fetch import fetch_profile, fetch_profile_or_raise_private, normalize_username
+from instaloader_service.profile_fetch import (
+    fetch_profile,
+    fetch_profile_or_raise_private,
+    is_rate_limit_error,
+    normalize_username,
+)
 from instaloader_service.progress import merge_progress
 from instaloader_service.session import apply_session
 
@@ -442,7 +447,9 @@ def collect_stories(
         try:
             profiles.append(fetch_profile_or_raise_private(loader, username))
         except Exception as exc:
-            errors.append({"username": username, "error": type(exc).__name__})
+            errors.append({"username": username, "error": str(exc) or type(exc).__name__})
+            if is_rate_limit_error(exc):
+                break
 
     items = []
     if not profiles:

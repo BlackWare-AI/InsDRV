@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alphacorp.instaloader.R
+import com.alphacorp.instaloader.data.local.OperationLogStore
 import com.alphacorp.instaloader.data.local.WatchlistStore
 import com.alphacorp.instaloader.data.model.WatchedAccount
 import com.alphacorp.instaloader.service.StoryScanScheduler
@@ -132,6 +133,12 @@ fun WatchlistScreen(
                         runCatching { store.add(username) }
                             .onSuccess {
                                 accounts = it
+                                OperationLogStore.record(
+                                    context,
+                                    context.getString(R.string.activity_accounts),
+                                    context.getString(R.string.activity_account_added),
+                                    "@${it.lastOrNull()?.username.orEmpty()}",
+                                )
                                 username = ""
                                 error = null
                                 StoryScanScheduler.refresh(context)
@@ -166,6 +173,12 @@ fun WatchlistScreen(
                                 checked = account.enabled,
                                 onCheckedChange = { enabled ->
                                     accounts = store.setEnabled(account.username, enabled)
+                                    OperationLogStore.record(
+                                        context,
+                                        context.getString(R.string.activity_accounts),
+                                        if (enabled) context.getString(R.string.activity_account_enabled) else context.getString(R.string.activity_account_disabled),
+                                        "@${account.username}",
+                                    )
                                     StoryScanScheduler.refresh(context)
                                 },
                             )
@@ -177,6 +190,12 @@ fun WatchlistScreen(
                             IconButton(
                                 onClick = {
                                     accounts = store.remove(account.username)
+                                    OperationLogStore.record(
+                                        context,
+                                        context.getString(R.string.activity_accounts),
+                                        context.getString(R.string.activity_account_removed),
+                                        "@${account.username}",
+                                    )
                                     StoryScanScheduler.refresh(context)
                                 },
                             ) {
