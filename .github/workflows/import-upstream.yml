@@ -1,6 +1,7 @@
 name: Import upstream Android project
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -66,26 +67,32 @@ jobs:
           settings.write_text(text)
 
           readme = Path("README.md")
-          text = readme.read_text()
-          text = text.replace("InstaLoaderApp Plus", "InsDRV")
-          text = text.replace("InstaLoaderApp/", "InsDRV/")
-          text = text.replace("InstaLoaderApp", "InsDRV")
-          text += """
+          readme.write_text("""# InsDRV
 
-          ## InsDRV project direction
+          Android Instagram media archiver by BlackWare AI, derived from [InstaLoaderApp Plus](https://github.com/ospavel/InstaLoaderAppPlus).
 
-          Derived from InstaLoaderApp Plus by ospavel. The GPL-3.0 license and upstream attribution are retained.
+          The initial implementation retains the upstream Android application, Jetpack Compose interface, Chaquopy bridge, encrypted Instagram session storage, and Instaloader download engine. The original GPL-3.0 license and upstream attribution are preserved.
 
-          Planned additions:
-          - Selected-account story collection with conservative, best-effort background checks.
-          - Google Drive OAuth and account/date-based archive folders.
-          - Duplicate protection using source media IDs and SHA-256.
-          - Verified, resumable uploads before temporary local cleanup.
-          - Retry queue and operation history.
+          ## Planned features
 
-          Never commit Google OAuth secrets, tokens, signing keys, or local keystore files.
-          """
-          readme.write_text(text)
+          - User-selected account watchlist for story collection.
+          - Best-effort scheduled checks using Android background work.
+          - Account-name and date-based Google Drive archive structure.
+          - Duplicate protection using source media identifiers and SHA-256.
+          - Resumable upload where supported, with verification before temporary local cleanup.
+          - Retry queue, run history, and clear failure status.
+
+          ## Constraints
+
+          - Android scheduling is best-effort; device idle mode, battery policy, force-stop, and connectivity can delay or stop background work.
+          - Instagram access is unofficial and may be rate-limited or restricted. The app uses conservative retry behavior and does not bypass access controls.
+          - The app must only access media the signed-in user is authorized to view.
+          - Google OAuth secrets, access tokens, signing keys, and local keystore files must never be committed or embedded in the APK.
+
+          ## Upstream license
+
+          Based on InstaLoaderApp Plus by ospavel. Licensed under GPL-3.0; see [LICENSE](LICENSE).
+          """)
           PY
 
           git config user.name "github-actions[bot]"
