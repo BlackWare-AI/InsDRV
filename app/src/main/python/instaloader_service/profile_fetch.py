@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Optional
 
 from instaloader import Profile
@@ -15,8 +17,10 @@ from instaloader.exceptions import (
 )
 
 _IG_APP_ID = "936619743392459"
-_RATE_LIMIT_COOLDOWN_SECONDS = 15 * 60
+_RATE_LIMIT_INITIAL_BACKOFF_SECONDS = 60
+_RATE_LIMIT_MAX_BACKOFF_SECONDS = 15 * 60
 _rate_limited_until = 0.0
+_rate_limit_failure_count = 0
 
 _DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005) "
@@ -42,7 +46,13 @@ def _retry_after_seconds(value: Optional[str]) -> Optional[int]:
     try:
         return max(1, int(float(value.strip())))
     except (TypeError, ValueError):
-        return None
+        try:
+            retry_at = parsedate_to_datetime(value)
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            return max(1, int((retry_at - datetime.now(timezone.utc)).total_seconds()))
+        except (TypeError, ValueError, OverflowError):
+            return None
 
 
 def _retry_after_from_error(error: BaseException) -> Optional[int]:
@@ -62,14 +72,27 @@ def activate_rate_limit(error: BaseException) -> Optional[str]:
 
 
 def _activate_rate_limit(retry_after: Optional[int] = None) -> int:
-    global _rate_limited_until
-    duration = retry_after or _RATE_LIMIT_COOLDOWN_SECONDS
+    global _rate_limited_until, _rate_limit_failure_count
+    if retry_after is not None:
+        duration = retry_after
+    else:
+        _rate_limit_failure_count += 1
+        duration = min(
+            _RATE_LIMIT_INITIAL_BACKOFF_SECONDS * (2 ** (_rate_limit_failure_count - 1)),
+            _RATE_LIMIT_MAX_BACKOFF_SECONDS,
+        )
     _rate_limited_until = max(_rate_limited_until, time.monotonic() + duration)
     return max(1, int(_rate_limited_until - time.monotonic()))
 
 
+def reset_rate_limit_backoff() -> None:
+    global _rate_limited_until, _rate_limit_failure_count
+    _rate_limited_until = 0.0
+    _rate_limit_failure_count = 0
+
+
 def _rate_limit_message(wait_seconds: Optional[int] = None) -> str:
-    duration = wait_seconds or _RATE_LIMIT_COOLDOWN_SECONDS
+    duration = wait_seconds or _RATE_LIMIT_INITIAL_BACKOFF_SECONDS
     return (
         "Instagram temporarily limited requests (HTTP 429). InsDRV stopped further "
         f"profile requests for approximately {duration} seconds. Wait before retrying; "
