@@ -394,7 +394,7 @@ def collect_stories(
     """
     _reset_cancel()
     usernames = json.loads(usernames_json)
-    known_media_ids = {str(value) for value in json.loads(known_media_ids_json)}
+    known_story_keys = {str(value) for value in json.loads(known_media_ids_json)}
     if not isinstance(usernames, list):
         raise ValueError("The selected account list is invalid.")
     usernames = list(dict.fromkeys(normalize_username(str(name)) for name in usernames))
@@ -435,7 +435,8 @@ def collect_stories(
         for item in story.get_items():
             _check_cancelled(None)
             media_id = str(item.mediaid)
-            if media_id in known_media_ids:
+            story_key = f"{item.owner_id}:{media_id}"
+            if story_key in known_story_keys:
                 continue
 
             date_local = item.date_local
@@ -460,7 +461,7 @@ def collect_stories(
                     "media_type": "video" if item.is_video and saved_path.endswith(".mp4") else "image",
                     "local_path": os.path.abspath(saved_path),
                 })
-                known_media_ids.add(media_id)
+                known_story_keys.add(story_key)
             except Exception as exc:
                 errors.append({"username": username, "media_id": media_id, "error": type(exc).__name__})
 
