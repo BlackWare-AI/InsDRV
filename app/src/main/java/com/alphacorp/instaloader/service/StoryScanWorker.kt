@@ -46,7 +46,7 @@ class StoryScanWorker(
         try {
             val collected = bridge.collectStories(
                 usernames = accounts,
-                knownMediaIds = ledger.knownMediaIds(),
+                knownMediaIds = ledger.knownStoryKeys(),
                 baseDirectory = stagingDirectory.absolutePath,
                 session = session,
             )
