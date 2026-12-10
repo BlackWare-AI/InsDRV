@@ -79,7 +79,7 @@ class BrowserSessionTest(unittest.TestCase):
         with patch.object(loader, "test_login", side_effect=RuntimeError(secret)):
             with patch.object(session.instaloader, "Instaloader", return_value=loader):
                 with self.assertRaises(LoginException) as raised:
-                    session.verify_browser_session(f"sessionid={secret}", "WebView UA")
+                    session.verify_browser_session(f"sessionid={secret}; csrftoken=csrf-secret", "WebView UA")
 
         self.assertNotIn(secret, str(raised.exception))
         self.assertEqual(
@@ -105,7 +105,7 @@ class BrowserSessionTest(unittest.TestCase):
         with patch.object(loader, "test_login", side_effect=TooManyRequestsException("private detail")):
             with patch.object(session.instaloader, "Instaloader", return_value=loader):
                 with self.assertRaises(LoginException) as raised:
-                    session.verify_browser_session("sessionid=secret", "WebView UA")
+                    session.verify_browser_session("sessionid=secret; csrftoken=csrf", "WebView UA")
 
         self.assertEqual(
             str(raised.exception),
@@ -118,7 +118,7 @@ class BrowserSessionTest(unittest.TestCase):
         with patch.object(loader, "test_login", side_effect=LoginException("feedback_required")):
             with patch.object(session.instaloader, "Instaloader", return_value=loader):
                 with self.assertRaises(LoginException) as raised:
-                    session.verify_browser_session("sessionid=secret", "WebView UA")
+                    session.verify_browser_session("sessionid=secret; csrftoken=csrf", "WebView UA")
 
         self.assertEqual(
             str(raised.exception),
