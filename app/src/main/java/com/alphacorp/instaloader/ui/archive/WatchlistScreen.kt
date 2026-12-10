@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.alphacorp.instaloader.R
 import com.alphacorp.instaloader.data.local.WatchlistStore
 import com.alphacorp.instaloader.data.model.WatchedAccount
+import com.alphacorp.instaloader.service.StoryScanScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +46,9 @@ fun WatchlistScreen(
     var accounts by remember { mutableStateOf(store.getAll()) }
     var username by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var autoEnabled by remember { mutableStateOf(StoryScanScheduler.isEnabled(LocalContext.current)) }
+    var scanQueued by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -74,6 +80,43 @@ fun WatchlistScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.story_auto_scan))
+                    Text(
+                        stringResource(R.string.story_auto_scan_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = autoEnabled,
+                    onCheckedChange = { enabled ->
+                        autoEnabled = enabled
+                        StoryScanScheduler.setEnabled(context, enabled)
+                    },
+                )
+            }
+            Button(
+                onClick = {
+                    StoryScanScheduler.runNow(context)
+                    scanQueued = true
+                },
+                enabled = accounts.any { it.enabled },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.story_scan_now))
+            }
+            if (scanQueued) {
+                Text(
+                    stringResource(R.string.story_scan_queued),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutlinedTextField(
@@ -91,6 +134,7 @@ fun WatchlistScreen(
                                 accounts = it
                                 username = ""
                                 error = null
+                                StoryScanScheduler.refresh(context)
                             }
                             .onFailure { error = it.message ?: "Could not add account." }
                     },
@@ -122,6 +166,7 @@ fun WatchlistScreen(
                                 checked = account.enabled,
                                 onCheckedChange = { enabled ->
                                     accounts = store.setEnabled(account.username, enabled)
+                                    StoryScanScheduler.refresh(context)
                                 },
                             )
                             Text(
@@ -130,7 +175,10 @@ fun WatchlistScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             IconButton(
-                                onClick = { accounts = store.remove(account.username) },
+                                onClick = {
+                                    accounts = store.remove(account.username)
+                                    StoryScanScheduler.refresh(context)
+                                },
                             ) {
                                 Icon(
                                     Icons.Default.Delete,
@@ -141,6 +189,11 @@ fun WatchlistScreen(
                     }
                 }
             }
+            Text(
+                text = stringResource(R.string.story_staging_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
             Text(
                 text = stringResource(R.string.story_watchlist_stage_notice),
                 style = MaterialTheme.typography.bodySmall,
