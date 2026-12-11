@@ -190,7 +190,7 @@
     <string name="activity_range">Geçmiş aralığı</string>
     <string name="activity_days">%1$d gün</string>
     <string name="activity_queued">Sıraya alındı</string>
-    <string name="story_load_followees">Instagram'da takip ettiklerimi yükle</string>
+    <string name="story_load_followees">Takip ettiğim Instagram hesaplarını yükle</string>
     <string name="story_loading_followees">Takip edilen hesaplar yükleniyor…</string>
     <string name="story_followees_title">Takip edilen hesapları seç</string>
     <string name="story_followees_search">Kullanıcı adı veya isim ara</string>
