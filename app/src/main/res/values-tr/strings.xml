@@ -190,4 +190,17 @@
     <string name="activity_range">Geçmiş aralığı</string>
     <string name="activity_days">%1$d gün</string>
     <string name="activity_queued">Sıraya alındı</string>
+    <string name="story_load_followees">Instagram'da takip ettiklerimi yükle</string>
+    <string name="story_loading_followees">Takip edilen hesaplar yükleniyor…</string>
+    <string name="story_followees_title">Takip edilen hesapları seç</string>
+    <string name="story_followees_search">Kullanıcı adı veya isim ara</string>
+    <string name="story_followees_select_all">Tümünü seç</string>
+    <string name="story_followees_clear">Seçimi temizle</string>
+    <string name="story_followees_selected">%1$d hesap seçildi</string>
+    <string name="story_followees_import">Seçilen hesapları ekle</string>
+    <string name="story_followees_empty">Takip edilen hesap listesi alınamadı veya boş.</string>
+    <string name="story_followees_capped">İlk 300 hesap gösteriliyor.</string>
+    <string name="story_account_scan_info">Son kontrol: %1$s · %2$d hikâye arşivlendi</string>
+    <string name="activity_account_scan_summary">@%1$s kontrol edildi; %2$d yeni hikâye arşivlendi.</string>
+    <string name="activity_accounts_imported">Takip edilen hesaplar içe aktarıldı</string>
 </resources>

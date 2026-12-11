@@ -9,6 +9,7 @@ from instaloader_service import (
     download_with_options as _download_with_options,
     get_post_count,
     collect_stories as _collect_stories,
+    fetch_followees as _fetch_followees,
 )
 from instaloader_service.session import (
     legacy_session_json as _legacy_session_json,
@@ -115,4 +116,13 @@ def collect_stories(
         str(known_media_ids_json),
         str(base_dir),
         _to_python_dict(options),
+    )
+
+
+def fetch_followees(username: str, options: Any, limit: int = 300) -> str:
+    """Kotlin entry point for explicit, user-requested followee discovery."""
+    return _fetch_followees(
+        str(username),
+        _to_python_dict(options),
+        int(limit),
     )

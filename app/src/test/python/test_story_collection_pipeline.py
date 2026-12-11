@@ -53,6 +53,41 @@ class StoryCollectionPipelineTest(unittest.TestCase):
         self.assertEqual(result["resolved_accounts"], {"selected_account": "12345"})
         self.assertFalse(result["rate_limited"])
 
+    def test_followee_discovery_returns_profile_metadata_and_obeys_limit(self):
+        loader = FakeLoader([])
+        followees = [
+            SimpleNamespace(
+                username="first_user",
+                userid=111,
+                full_name="First User",
+                profile_pic_url="https://example.invalid/first.jpg",
+                is_private=True,
+            ),
+            SimpleNamespace(
+                username="second_user",
+                userid=222,
+                full_name="Second User",
+                profile_pic_url="https://example.invalid/second.jpg",
+                is_private=False,
+            ),
+        ]
+        own_profile = SimpleNamespace(get_followees=lambda: iter(followees))
+        with patch.object(downloader, "build_instaloader", return_value=loader), \
+             patch.object(downloader, "apply_session"), \
+             patch.object(downloader, "fetch_profile", return_value=own_profile):
+            result = json.loads(
+                downloader.fetch_followees(
+                    "signed_in_user",
+                    {"session_username": "signed_in_user"},
+                    limit=1,
+                )
+            )
+        self.assertEqual(len(result["accounts"]), 1)
+        self.assertEqual(result["accounts"][0]["user_id"], "111")
+        self.assertEqual(result["accounts"][0]["full_name"], "First User")
+        self.assertTrue(result["accounts"][0]["is_private"])
+        self.assertTrue(result["truncated"])
+
     def test_story_endpoint_429_stops_scan_and_sets_cooldown(self):
         loader = FakeLoader(RuntimeError("429 Client Error: Too Many Requests"))
         result = self.run_collector(

@@ -7,10 +7,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 class WatchlistStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(
-        PREFS_NAME,
-        Context.MODE_PRIVATE,
-    )
+    private val preferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val lock = Any()
 
     fun getAll(): List<WatchedAccount> = synchronized(lock) {
@@ -27,6 +24,27 @@ class WatchlistStore(context: Context) {
             "This account is already in the list."
         }
         (current + WatchedAccount(username)).also(::save)
+    }
+
+    fun addAccounts(imported: List<WatchedAccount>): List<WatchedAccount> = synchronized(lock) {
+        val merged = LinkedHashMap<String, WatchedAccount>()
+        getAll().forEach { merged[it.username] = it }
+        imported.forEach { incoming ->
+            val username = normalizeUsername(incoming.username)
+            if (!USERNAME_PATTERN.matches(username)) return@forEach
+            val previous = merged[username]
+            merged[username] = if (previous == null) {
+                incoming.copy(username = username, enabled = true)
+            } else {
+                previous.copy(
+                    userId = previous.userId ?: incoming.userId,
+                    fullName = incoming.fullName?.takeIf { it.isNotBlank() } ?: previous.fullName,
+                    profilePictureUrl = incoming.profilePictureUrl?.takeIf { it.isNotBlank() } ?: previous.profilePictureUrl,
+                    isPrivate = incoming.isPrivate ?: previous.isPrivate,
+                )
+            }
+        }
+        merged.values.toList().also(::save)
     }
 
     fun setEnabled(username: String, enabled: Boolean): List<WatchedAccount> =
@@ -50,6 +68,21 @@ class WatchlistStore(context: Context) {
         }.also(::save)
     }
 
+    fun updateScanResult(username: String, newStories: Int, error: String?): List<WatchedAccount> =
+        synchronized(lock) {
+            val now = System.currentTimeMillis()
+            val safeError = error?.takeIf { it.isNotBlank() }?.take(800)
+            getAll().map { account ->
+                if (account.username != normalizeUsername(username)) account
+                else account.copy(
+                    lastScanAt = now,
+                    lastSuccessAt = if (safeError == null) now else account.lastSuccessAt,
+                    storyCount = account.storyCount + newStories.coerceAtLeast(0),
+                    lastError = safeError,
+                )
+            }.also(::save)
+        }
+
     private fun save(accounts: List<WatchedAccount>) {
         val json = JSONArray()
         accounts.forEach { account ->
@@ -57,7 +90,14 @@ class WatchlistStore(context: Context) {
                 JSONObject()
                     .put("username", account.username)
                     .put("enabled", account.enabled)
-                    .put("user_id", account.userId),
+                    .put("user_id", account.userId ?: JSONObject.NULL)
+                    .put("full_name", account.fullName ?: JSONObject.NULL)
+                    .put("profile_picture_url", account.profilePictureUrl ?: JSONObject.NULL)
+                    .put("is_private", account.isPrivate ?: JSONObject.NULL)
+                    .put("last_scan_at", account.lastScanAt ?: JSONObject.NULL)
+                    .put("last_success_at", account.lastSuccessAt ?: JSONObject.NULL)
+                    .put("story_count", account.storyCount)
+                    .put("last_error", account.lastError ?: JSONObject.NULL),
             )
         }
         check(preferences.edit().putString(KEY_ACCOUNTS, json.toString()).commit()) {
@@ -72,8 +112,20 @@ class WatchlistStore(context: Context) {
                 val item = json.optJSONObject(index) ?: continue
                 val username = normalizeUsername(item.optString("username"))
                 if (USERNAME_PATTERN.matches(username) && none { it.username == username }) {
-                    val userId = item.optString("user_id").takeIf { it.isNotBlank() && it != "null" }
-                    add(WatchedAccount(username, item.optBoolean("enabled", true), userId))
+                    add(
+                        WatchedAccount(
+                            username = username,
+                            enabled = item.optBoolean("enabled", true),
+                            userId = item.optString("user_id").takeIf { it.isNotBlank() && it != "null" },
+                            fullName = item.optString("full_name").takeIf { it.isNotBlank() && it != "null" },
+                            profilePictureUrl = item.optString("profile_picture_url").takeIf { it.isNotBlank() && it != "null" },
+                            isPrivate = if (item.has("is_private") && !item.isNull("is_private")) item.optBoolean("is_private") else null,
+                            lastScanAt = item.optLong("last_scan_at").takeIf { it > 0 },
+                            lastSuccessAt = item.optLong("last_success_at").takeIf { it > 0 },
+                            storyCount = item.optInt("story_count", 0).coerceAtLeast(0),
+                            lastError = item.optString("last_error").takeIf { it.isNotBlank() && it != "null" },
+                        ),
+                    )
                 }
             }
         }

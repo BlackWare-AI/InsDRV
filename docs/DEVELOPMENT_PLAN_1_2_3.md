@@ -12,15 +12,16 @@ Let the user select only the Instagram accounts whose active stories InsDRV shou
 - [x] Enable/disable an account.
 - [x] Remove an account.
 - [x] Persist the list locally.
-- [ ] Load the signed-in user's followees from Instagram.
-- [ ] Display profile picture, display name, username, and private/public state when available.
-- [ ] Add search, select-all, and multi-select controls.
-- [ ] Persist Instagram numeric user ID so each scan does not need to resolve usernames again.
-- [ ] Provide per-account last-success, last-error, and story count.
+- [x] Load the signed-in user's followees on explicit request (first 300 accounts).
+- [x] Fetch and persist profile name, profile-photo URL, and privacy metadata.
+- [ ] Render profile photos and privacy labels in the account picker.
+- [x] Add search, select-all, and multi-select controls.
+- [x] Persist Instagram numeric user ID so each scan does not need to resolve usernames again.
+- [x] Persist per-account last scan, last success, last error, and archived story count.
 
 ### Implementation sequence
 1. Add an account data model with `userId`, `username`, `profilePictureUrl`, `enabled`, and scan metadata.
-2. Add a Kotlin/Python bridge method to fetch the signed-in profile's followee list using Instaloader's authenticated `Profile.get_followees()`.
+2. Add a Kotlin/Python bridge method to fetch the signed-in profile's followee list using Instaloader's authenticated `Profile.get_followees()`. (Implemented; user-triggered and capped at 300.)
 3. Paginate and expose the list with conservative request behavior; do not fetch all accounts automatically until the user asks.
 4. Merge selected accounts into the existing persistent watchlist while preserving manually entered usernames.
 5. Add tests for account identity, deduplication, and persistence.
@@ -42,9 +43,10 @@ Run a scan about once per hour while the phone is online, recover the schedule a
 - [x] Require network connectivity.
 - [x] Add an immediate one-time scan action.
 - [x] Refresh/cancel periodic work when the watchlist changes and when the app starts.
-- [ ] Show scan state, last run, next eligible run, number collected, and errors in the UI.
+- [x] Show per-account last scan, archived count, and errors in the watchlist.
+- [ ] Show global scan state and next eligible run time.
 - [x] Prevent overlapping manual and periodic scans with an in-process worker mutex.
-- [ ] Persist a concise run history.
+- [x] Persist a concise run history.
 - [ ] Add per-account cooldown and retry classification for login, private-account, rate-limit, and network errors.
 - [ ] Add boot/process-recovery tests and Android 14+ device validation.
 
@@ -77,8 +79,8 @@ For every enabled account, collect all accessible active story photos and videos
 - [x] Avoid repeat collection using the composite key `owner_id:media_id`.
 - [x] Add SHA-256 for every downloaded object and store it in the ledger.
 - [ ] Record media URL/metadata needed by the future Drive upload pipeline without logging private URLs.
-- [ ] Make collection resumable per account, so a failure for one account does not discard successes from others.
-- [ ] Add integration tests with mocked Instaloader Story/StoryItem objects.
+- [x] Make collection resumable per account; the worker saves each account's ledger result before moving on.
+- [ ] Expand integration tests with mocked Instaloader Story/StoryItem objects and multi-account interruptions.
 - [x] Add unit tests for account-scoped story identity and chunked SHA-256 helper.
 - [ ] Replace local staging with bounded-memory direct-to-Drive streaming in the Drive workstream.
 - [ ] Verify all downloads and uploads on a real device with accounts/content the user is authorized to access.

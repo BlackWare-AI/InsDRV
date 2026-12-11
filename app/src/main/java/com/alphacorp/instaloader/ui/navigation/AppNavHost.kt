@@ -81,7 +81,12 @@ fun AppNavHost(
             SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable(Routes.WATCHLIST) {
-            WatchlistScreen(store = watchlistStore, onBack = { navController.popBackStack() })
+            WatchlistScreen(
+                store = watchlistStore,
+                sessionRepository = sessionRepository,
+                downloadRepository = downloadRepository,
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(Routes.LOGIN) {
             val viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory(sessionRepository, downloadRepository))

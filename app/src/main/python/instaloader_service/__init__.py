@@ -6,6 +6,7 @@ from instaloader_service.downloader import (
     get_post_count,
     is_cancelled,
     collect_stories,
+    fetch_followees,
 )
 __all__ = [
     "cancel_download",
@@ -13,4 +14,5 @@ __all__ = [
     "get_post_count",
     "is_cancelled",
     "collect_stories",
+    "fetch_followees",
 ]

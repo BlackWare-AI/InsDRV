@@ -554,3 +554,48 @@ def collect_stories(
         "resolved_accounts": resolved_accounts,
         "rate_limited": rate_limited,
     }, separators=(",", ":"))
+
+
+def fetch_followees(username: str, options: Dict[str, Any], limit: int = 300) -> str:
+    """Return a bounded list of accounts followed by the signed-in Instagram user."""
+    _reset_cancel()
+    username = normalize_username(username)
+    bounded_limit = max(1, min(int(limit), 1000))
+    if not username:
+        raise ValueError("The signed-in Instagram username is missing.")
+
+    loader = build_instaloader(options)
+    apply_session(
+        loader,
+        options.get("session_username"),
+        options.get("session_cookies_json"),
+    )
+    if not loader.context.is_logged_in:
+        raise RuntimeError("Instagram login is required to load followed accounts.")
+
+    profile = fetch_profile(loader, username)
+    accounts = []
+    truncated = False
+    try:
+        for followee in profile.get_followees():
+            _check_cancelled(None)
+            accounts.append({
+                "username": normalize_username(str(followee.username)),
+                "user_id": str(followee.userid),
+                "full_name": str(getattr(followee, "full_name", "") or ""),
+                "profile_picture_url": str(getattr(followee, "profile_pic_url", "") or ""),
+                "is_private": bool(getattr(followee, "is_private", False)),
+            })
+            if len(accounts) >= bounded_limit:
+                truncated = True
+                break
+    except Exception as exc:
+        limit_message = activate_rate_limit(exc)
+        if limit_message:
+            raise RuntimeError(limit_message) from exc
+        raise
+
+    return json.dumps(
+        {"accounts": accounts, "truncated": truncated},
+        separators=(",", ":"),
+    )

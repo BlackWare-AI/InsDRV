@@ -190,4 +190,17 @@
     <string name="activity_range">History range</string>
     <string name="activity_days">%1$d days</string>
     <string name="activity_queued">Queued</string>
+    <string name="story_load_followees">Load accounts I follow from Instagram</string>
+    <string name="story_loading_followees">Loading followed accounts…</string>
+    <string name="story_followees_title">Select followed accounts</string>
+    <string name="story_followees_search">Search username or name</string>
+    <string name="story_followees_select_all">Select all</string>
+    <string name="story_followees_clear">Clear</string>
+    <string name="story_followees_selected">%1$d selected</string>
+    <string name="story_followees_import">Add selected accounts</string>
+    <string name="story_followees_empty">No followed accounts were returned.</string>
+    <string name="story_followees_capped">Showing only the first 300 accounts.</string>
+    <string name="story_account_scan_info">Last scan: %1$s · %2$d stories archived</string>
+    <string name="activity_account_scan_summary">@%1$s checked; %2$d new stories archived.</string>
+    <string name="activity_accounts_imported">Followed accounts imported</string>
 </resources>

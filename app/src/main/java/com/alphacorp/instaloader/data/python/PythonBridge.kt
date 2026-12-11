@@ -3,6 +3,7 @@ package com.alphacorp.instaloader.data.python
 import com.alphacorp.instaloader.data.model.CollectedStory
 import com.alphacorp.instaloader.data.model.WatchedAccount
 import com.alphacorp.instaloader.data.model.StoryCollectionResult
+import com.alphacorp.instaloader.data.model.FolloweeFetchResult
 import com.alphacorp.instaloader.data.model.DownloadOptions
 import com.alphacorp.instaloader.data.model.DownloadProgress
 import com.alphacorp.instaloader.data.model.DownloadTargetType
@@ -109,6 +110,43 @@ class PythonBridge {
             resolvedAccountIds = resolvedIds,
             rateLimited = payload.optBoolean("rate_limited", false),
         )
+    }
+
+    fun fetchFollowees(session: InstagramSession, limit: Int = 300): FolloweeFetchResult {
+        val options = builtins.callAttr(
+            "dict",
+            arrayOf(
+                arrayOf<Any>("quiet", true),
+                arrayOf<Any>("session_username", session.username),
+                arrayOf<Any>("session_cookies_json", session.cookiesJson),
+                arrayOf<Any>("session_user_agent", session.userAgent),
+            ),
+        )
+        val response = module.callAttr(
+            "fetch_followees",
+            session.username,
+            options,
+            limit.coerceIn(1, 1000),
+        ).toString()
+        val payload = JSONObject(response)
+        val rows = payload.optJSONArray("accounts") ?: JSONArray()
+        val accounts = buildList {
+            for (index in 0 until rows.length()) {
+                val item = rows.optJSONObject(index) ?: continue
+                val username = item.optString("username").trim()
+                if (username.isBlank()) continue
+                add(
+                    WatchedAccount(
+                        username = username,
+                        userId = item.optString("user_id").takeIf { it.isNotBlank() && it != "null" },
+                        fullName = item.optString("full_name").takeIf { it.isNotBlank() && it != "null" },
+                        profilePictureUrl = item.optString("profile_picture_url").takeIf { it.isNotBlank() && it != "null" },
+                        isPrivate = if (item.has("is_private")) item.optBoolean("is_private") else null,
+                    ),
+                )
+            }
+        }
+        return FolloweeFetchResult(accounts, payload.optBoolean("truncated", false))
     }
 
     fun getPostCount(username: String, options: DownloadOptions, session: InstagramSession?): Int {

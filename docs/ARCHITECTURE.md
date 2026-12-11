@@ -60,7 +60,8 @@ Use AndroidX WorkManager for deferrable periodic scans with network constraints 
 - [x] Account enable/disable.
 - [x] Unique WorkManager job with one-hour target interval and network constraint.
 - [x] Immediate scan action.
-- [ ] Followee discovery, profile metadata, worker status, last scan time, and retry/error history.
+- [x] User-triggered followee discovery, profile metadata persistence, per-account scan state, last scan time, and error history.
+- [ ] Render profile photos/privacy labels and global next-run status.
 
 ### M2 — Story collector
 - [x] Enumerate active story items for selected accounts with the authenticated session.
@@ -69,9 +70,11 @@ Use AndroidX WorkManager for deferrable periodic scans with network constraints 
 - [x] Calculate and persist SHA-256 for staged media.
 - [x] Serialize manual and periodic scans with an in-process mutex.
 - [x] Add unit tests for story identity and chunked SHA-256 helper (CI validation pending).
-- [ ] Add per-account throttling, bounded retries, and result visibility.
+- [x] Add per-account result visibility and account-isolated scan persistence.
+- [ ] Add durable per-account throttling and bounded retry classification.
 
 ### M3 — Google Drive
+- [ ] Obtain/configure the Android OAuth client for this app (package name and signing-certificate SHA-1 must be registered in the user's Google Cloud project).
 - [ ] Google authorization flow and encrypted token store.
 - [ ] Root/account/date folder resolver.
 - [ ] Resumable upload stream with bounded memory.
